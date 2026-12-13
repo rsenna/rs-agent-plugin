@@ -1,0 +1,19 @@
+tasks/issue-44-introduce-racket-development-skills-and-opt-in.md
+  s_e10175e8a83425::t_e58cd0e84ca5cc 7-8,19,29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "af32950099c5587256801d64af936ee46160c41d",
+  "prompts": {},
+  "sessions": {
+    "s_e10175e8a83425": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "d70f3dce-dcf4-439c-9cff-87be84ff075e",
+        "model": "auto"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
