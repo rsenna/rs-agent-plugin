@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-13)
 
 ## Corpus Check
-- 45 files · ~42,217 words
+- 53 files · ~42,803 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 9 file(s) not represented in the graph (top: (none) 5, .fish 3, .toml 1)
+- Unclassified: 11 file(s) not represented in the graph (top: (none) 5, .fish 3, .dir 2)
 
 ## Summary
-- 438 nodes · 534 edges · 40 communities (27 shown, 13 thin omitted)
+- 448 nodes · 537 edges · 48 communities (27 shown, 21 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fc43c9be`
+- Built from commit: `47d52623`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,7 @@
 - Starter content for `scaffold`
 - issue.sh
 - OPNsense API — lessons learned
-- graphify as a standard dev-process artifact: `.gitignore` requirement design
+- Decision
 - Pull Request Process
 - PatchMon API - lessons learned
 - check-uncommitted-work.sh
@@ -54,6 +54,7 @@
 - Issue #9 — repo-standard-design: make repos agent-agnostic by default (Claude, Copilot, others)
 - opn-api.sh
 - patchmon-api.sh
+- Issue #44 — Racket development skills and opt-in preference
 
 ## God Nodes (most connected - your core abstractions)
 1. `pr.sh script` - 14 edges
@@ -65,7 +66,7 @@
 7. `Obsidian CLI` - 12 edges
 8. `create_required_path()` - 11 edges
 9. `die()` - 10 edges
-10. `Pull Request Process` - 10 edges
+10. `repo-standard.sh script` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -73,7 +74,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (40 total, 13 thin omitted)
+## Communities (48 total, 21 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
@@ -81,7 +82,7 @@ Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette
 
 ### Community 1 - "Agent Operations Guide"
 Cohesion: 0.06
-Nodes (27): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, One-time setup: graphify merge driver, Quality Gate, Repo Notes (+19 more)
+Nodes (29): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, One-time setup: graphify merge driver, Quality Gate, Repo Notes (+21 more)
 
 ### Community 2 - "Obsidian Bases Skill"
 Cohesion: 0.07
@@ -123,9 +124,9 @@ Nodes (17): assert_issue_number(), cmd_close(), cmd_comment(), cmd_create(), cmd
 Cohesion: 0.14
 Nodes (13): Config backups are cheap insurance, Contents, Endpoint shape and discovery, Finding the API in the first place, OPNsense API — lessons learned, Reading and writing multi-select fields, Save vs. apply, Settings with no API at all (+5 more)
 
-### Community 12 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
-Cohesion: 0.18
-Nodes (11): Audit behavior, Change to `repo-standard`, Context, Denylist vs allowlist, graphify as a standard dev-process artifact: `.gitignore` requirement design, Out of scope, Required-paths table, Rollout in this repo (+3 more)
+### Community 12 - "Decision"
+Cohesion: 0.22
+Nodes (9): Context, Decision, graphify-out merge conflicts: a regenerate-not-merge driver, Known limitation: driver registration is local, not shippable, Out of scope, Rollout in this repo, Safety: never produce a worse outcome than before, Why a driver, not `-X ours`/`-X theirs` (+1 more)
 
 ### Community 13 - "Pull Request Process"
 Cohesion: 0.18
@@ -185,8 +186,8 @@ Nodes (4): Before wiring up anything automated, Getting access, PatchMon adminis
 
 ## Knowledge Gaps
 - **3 isolated node(s):** `SAFE`, `NEEDS_DECISION`, `DIRTY`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 268 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 277 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -198,9 +199,9 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
 - **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
-  _High betweenness centrality (0.012) - this node is a cross-community bridge._
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.06451612903225806 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
 - **Should `Shared Hindsight memory` be split into smaller, more focused modules?**
