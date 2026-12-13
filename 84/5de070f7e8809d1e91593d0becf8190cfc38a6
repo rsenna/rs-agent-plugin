@@ -1,0 +1,66 @@
+AGENTS.md
+  h_b46b961c39333a 10,18,35,53
+README.md
+  h_b46b961c39333a 120-140
+decisions/2026-08-01-repo-standard-design.md
+  h_b46b961c39333a 5-9,33,40,43,49,51,134,142
+decisions/2026-08-19-graphify-gitignore-standard-design.md
+  h_b46b961c39333a 6-7
+decisions/2026-09-14-shared-memory-design.md
+  h_b46b961c39333a 1-37
+graphify-out/GRAPH_REPORT.md
+  h_b46b961c39333a 1,4,9,14,20,22-23,25,30-31,34,40,43,46-47,49-50,52,68,76,82-86,90-98,102-104,106,110,114,118,122-124,126,128,130,138-142,146,150,154,158,162-166,170,174,176,178,180,182,184,188,195,201-203,206-207
+graphify-out/graph.json
+  h_b46b961c39333a 1
+repo.toml
+  h_b46b961c39333a 1,3-4
+skills/fix-mapped-issue/SKILL.md
+  h_b46b961c39333a 21
+skills/hindsight-homelab/SKILL.md
+  h_b46b961c39333a 3,6,8,10-14,17-21,24-27,29,39,51,77,93,106,109,122,130,134,149-150
+skills/map-issue-to-tasks/SKILL.md
+  h_b46b961c39333a 25,33,98-99
+skills/map-issue-to-tasks/issue.sh
+  h_b46b961c39333a 29,49-50
+skills/opnsense-admin/SKILL.md
+  h_b46b961c39333a 37,70
+skills/opnsense-admin/references/lessons-learned.md
+  h_b46b961c39333a 3-4,69-70,198,207,233
+skills/opnsense-admin/scripts/opn-api.sh
+  h_b46b961c39333a 5,10
+skills/patchmon-admin/references/lessons-learned.md
+  h_b46b961c39333a 3,115,135,150
+skills/pull-request-process/SKILL.md
+  h_b46b961c39333a 30,61,190,193,249-251
+skills/pull-request-process/pr.sh
+  h_b46b961c39333a 59,65,67,87-88
+skills/repo-standard/SKILL.md
+  h_b46b961c39333a 8,112,275,290,315,318-319,324,332,355
+skills/repo-standard/graphify-merge-driver.sh
+  h_b46b961c39333a 15
+skills/repo-standard/repo-standard.sh
+  h_b46b961c39333a 307-308,318,342-350,382-383
+skills/repo-standard/test-repo-standard.sh
+  h_b46b961c39333a 150-153,155-157,165-171
+tasks/issue-14-pr-sh-worktrees-should-not-live-alongside.md
+  h_b46b961c39333a 1,21-22,24
+tasks/issue-3-design-cross-repo-doc-folder-standard-repo-toml.md
+  h_b46b961c39333a 6,8,12,16,18
+tasks/issue-33-cross-project-skill-management-safe-updates-drift.md
+  h_b46b961c39333a 5,9-10
+tasks/issue-37-adapt-skill-install-and-publishing-to-openviking.md
+  h_b46b961c39333a 10,12,22,24-25,31
+tasks/issue-9-repo-standard-design-make-repos-agent-agnostic-by.md
+  h_b46b961c39333a 6,8,13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "845de070f7e8809d1e91593d0becf8190cfc38a6",
+  "prompts": {},
+  "humans": {
+    "h_b46b961c39333a": {
+      "author": "Roger Senna [mac] <rs3nn42@gmail.com>"
+    }
+  }
+}
