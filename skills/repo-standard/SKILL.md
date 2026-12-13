@@ -5,7 +5,7 @@ description: Audit or scaffold a repo's documentation/folder layout against its 
 
 # repo-standard
 
-Checks (or creates) the documentation and folder artifacts required for a repo's declared `stage` tier, as defined in the [cross-repo standard design doc](../../docs/superpowers/specs/2026-08-01-repo-standard-design.md).
+Checks (or creates) the documentation and folder artifacts required for a repo's declared `stage` tier, as defined in the [cross-repo standard design doc](../../decisions/2026-08-01-repo-standard-design.md).
 
 Two modes — **`audit`** (read-only) and **`scaffold`** (non-destructive write).
 The command plumbing is implemented in `skills/repo-standard/repo-standard.sh`.
@@ -109,7 +109,7 @@ regenerated the graph answers the wrong question and conflicts even when
 nothing about the graph's meaning actually diverged. `.gitattributes` routes
 both paths through a custom merge driver that regenerates the file from the
 already-merged tree instead of diffing it. See
-[the merge-driver design doc](../../docs/superpowers/specs/2026-10-26-graphify-merge-driver-design.md)
+[the merge-driver design doc](../../decisions/2026-10-26-graphify-merge-driver-design.md)
 for the full rationale.
 
 ```gitattributes
@@ -272,7 +272,7 @@ Use the **prototype style** for `stage = prototype`; use the **in-progress / rel
 Create as empty directories (add a `.gitkeep` if needed).
 
 ### `.specify/` and `.specify/memory/constitution.md`
-`.specify/` should be bootstrapped from iklo's reference implementation — do **not** create a hand-rolled imitation. The reference is in the `iklo` repo (sibling of the target repo under `~/REPO/ME/` by default — adjust the path to match your local layout). Copy the full `.specify/` tree from that reference and adapt only the project-specific references in `constitution.md`.
+Use a trusted, reusable Spec Kit template. Check it for project-specific settings and private files before copying it. Adapt the constitution to the target repository.
 
 This standard is **agent-agnostic by default**: do not treat one integration
 surface as exclusive. If a repo already contains Copilot/Claude/other-agent
@@ -287,7 +287,7 @@ agent-agnostic scaffolding (binding canonical rule)"**.
 # Constitution — <repo name>
 
 <!-- TODO: governing principles, constraints, and architectural decisions for this project -->
-<!-- Reference: copied from iklo/.specify/memory/constitution.md structure -->
+<!-- Adapt this constitution to the target project. -->
 <!-- TODO: preserve agent-agnostic integrations (Copilot/Claude/other) as additive; do not prune one surface when adding another -->
 ```
 
@@ -312,15 +312,16 @@ This skill is a **GitHub Copilot CLI slash command** — invoke it by typing `/r
 /repo-standard scaffold   # non-destructive creation of missing artifacts
 ```
 
-Equivalent direct script usage (from this plugin repo checkout, not from the target repo):
+Equivalent direct script usage (run inside the target repository):
 
 ```bash
-PLUGIN_REPO=~/REPO/ME/rs-agent-plugin
+PLUGIN_REPO=/path/to/rs-agent-plugin
+export REPO_STANDARD_SPECIFY_REF=/path/to/template/.specify
 "$PLUGIN_REPO"/skills/repo-standard/repo-standard.sh audit
 "$PLUGIN_REPO"/skills/repo-standard/repo-standard.sh scaffold
 ```
 
-If the target repo's iklo reference is not at `~/REPO/ME/iklo/.specify`, set `REPO_STANDARD_SPECIFY_REF=/path/to/iklo/.specify` before running `scaffold`.
+The template is required only when scaffolding a missing Spec Kit installation or constitution. It must contain `memory/constitution.md`.
 
 Run from inside the **target repo's** directory (the script resolves that repo via `git rev-parse --show-toplevel`), while invoking the script by absolute path from the plugin repo as above.
 
@@ -328,7 +329,7 @@ Run from inside the **target repo's** directory (the script resolves that repo v
 
 ```
 # Audit a repo
-cd ~/REPO/ME/roset.sh
+cd /path/to/target-project
 /repo-standard audit
 
 # Output example:
@@ -351,7 +352,7 @@ cd ~/REPO/ME/roset.sh
 - Never overwrite existing files in scaffold mode.
 - Never run as an automatic pre-PR check — on-demand only.
 - `.gitignore` and `.gitattributes` are audited behaviorally (`git check-ignore` / `git check-attr` respectively), not by text or presence — these are the two deliberate exceptions; every other required path stays presence-only.
-- For `.specify/`: always bootstrap from iklo's reference, never hand-roll.
+- For `.specify/`: always bootstrap from a trusted template, never hand-roll.
 - Keep repos agent-agnostic: never delete/prune another agent's integration
   files as part of scaffold/audit; integrations are additive.
 - For `archived` repos: audit reports that the repo is archived and skips all non-required checks; scaffold does nothing (archived repos are frozen).

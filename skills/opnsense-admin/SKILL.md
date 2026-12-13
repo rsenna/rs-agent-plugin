@@ -34,7 +34,7 @@ ports if a plain `https://<host>/` doesn't return a login page; see
 Use `scripts/opn-api.sh` as the base for any calls:
 
 ```bash
-export OPN_HOST=192.168.0.1 OPN_PORT=8443 OPN_KEY=... OPN_SECRET=...
+export OPN_HOST=192.0.2.1 OPN_PORT=8443 OPN_KEY=... OPN_SECRET=...
 ./scripts/opn-api.sh /api/core/firmware/status
 ```
 
@@ -67,7 +67,7 @@ Full detail, plus the exact gotchas below (multi-select field format, save-
 vs-apply, what has no API at all), is in `references/lessons-learned.md` —
 read it before doing anything with CrowdSec, WireGuard, HAProxy routing, or
 a stuck firmware upgrade specifically; those sections include working,
-copy-adaptable request bodies from a real session.
+example request bodies with documentation-only addresses.
 
 ## Quick-reference gotchas (see references/lessons-learned.md for full detail)
 

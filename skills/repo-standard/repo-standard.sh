@@ -304,9 +304,8 @@ All notable changes to this project will be documented here.
 }
 
 copy_specify_from_reference() {
-  local default_ref="$HOME/REPO/ME/iklo/.specify"
-  local source="${REPO_STANDARD_SPECIFY_REF:-$default_ref}"
-  [ -d "$source" ] || die "required .specify reference not found at '$source'. Set REPO_STANDARD_SPECIFY_REF to a valid iklo .specify source."
+  local source="$REPO_STANDARD_SPECIFY_REF"
+  [ -d "$source" ] || die "required .specify reference not found at '$source'. Set REPO_STANDARD_SPECIFY_REF to a trusted .specify template directory."
   if [ -e ".specify" ]; then
     log "skipped (exists): .specify/"
     return 0
@@ -316,8 +315,7 @@ copy_specify_from_reference() {
 }
 
 ensure_constitution_from_reference() {
-  local default_ref="$HOME/REPO/ME/iklo/.specify"
-  local source="${REPO_STANDARD_SPECIFY_REF:-$default_ref}"
+  local source="$REPO_STANDARD_SPECIFY_REF"
   local ref_constitution="$source/memory/constitution.md"
   [ -f "$ref_constitution" ] || die "required reference constitution missing at '$ref_constitution'."
   mkdir -p ".specify/memory"
@@ -340,6 +338,15 @@ if [ "$cmd" = "audit" ]; then
 fi
 
 run_audit
+
+# Validate the template before creating any files, only when needed.
+if [ "$(requirement_for ".specify/memory/constitution.md")" = "required" ] &&
+   ! path_exists ".specify/memory/constitution.md"; then
+  [ -n "${REPO_STANDARD_SPECIFY_REF:-}" ] ||
+    die "Set REPO_STANDARD_SPECIFY_REF to a trusted .specify template directory."
+  [ -f "$REPO_STANDARD_SPECIFY_REF/memory/constitution.md" ] ||
+    die "REPO_STANDARD_SPECIFY_REF must contain memory/constitution.md."
+fi
 
 created_any=0
 create_required_path() {
@@ -372,7 +379,8 @@ create_required_path() {
   esac
 }
 
-for path in "${missing_required[@]}"; do
+# Bash 3.2 treats empty arrays as unbound under set -u.
+for path in ${missing_required[@]+"${missing_required[@]}"}; do
   create_required_path "$path"
 done
 

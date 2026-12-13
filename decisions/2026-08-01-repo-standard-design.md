@@ -2,23 +2,11 @@
 
 ## Problem
 
-Across the six actively-worked repos under `~/REPO/ME` (roset.sh, iklo,
-what-about, guiltty, obsidian-hivemind, wawk.js), there is no consistent
-answer to "where does the agent doc live," "where do specs live," "where do
-tasks live," or "does this repo even have an agent doc." Evidence gathered
-2026-07-31 (baseline):
-
-| | roset.sh | iklo | what-about | guiltty | obsidian-hivemind | wawk.js |
-|---|---|---|---|---|---|---|
-| Agent doc | AGENTS.md | AGENTS.md | AGENTS.md | none | none | none |
-| `repo.toml` | ✓ | — | ✓ | ✓ | — | ✓ |
-| `tasks/` dir | — (planned) | (specs/NNN/tasks.md) | ✓ | ✓ | ✓ | — |
-| Spec location | `SPEC.md` | `specs/NNN-slug/` | `docs/specs/` | `docs/spec.md` | — | — |
-
-Half these repos have no agent doc at all. Spec locations vary across every
-repo — no two agree. Task placement is more consistent (three repos use
-`tasks/`, one embeds tasks in `specs/NNN/tasks.md`, two have none) but still
-not uniform. This is a genuinely new standard to define, not a restore.
+Repositories used different locations for agent instructions, specifications
+and task lists. Some lacked instructions altogether. An agent starting work
+could not reliably find the governing documents or tell which ones were
+missing. A stage-based standard lets a small prototype keep a short checklist
+while a released package documents migration and support commitments.
 
 ## Decision
 
@@ -42,25 +30,25 @@ forward.
 
 ### 2. Each stage maps to a doc/folder tier
 
-The PR-process layer (worktrees, dedicated `owkwo-bot` git identity sourced
+The PR-process layer (worktrees, dedicated bot identity sourced
 from Doppler, issue → `tasks/issue-N-*.md` → PR, per the
 `pull-request-process`/`map-issue-to-tasks`/`fix-mapped-issue` skills)
 applies uniformly across every non-archived stage — that's *how work ships*,
 not a documentation tier. The tiers below are about *what documentation and
 ceremony exists*, which does scale with stage.
 
-| Artifact | `prototype` | `in-progress` (= iklo today) | `released` | `archived` |
+| Artifact | `prototype` | `in-progress` | `released` | `archived` |
 |---|---|---|---|---|
 | `repo.toml` (`stage=...`) | ✓ | ✓ | ✓ | ✓ |
-| `AGENTS.md` | terse (rules/setup/validation, roset.sh's current style) | rich (reality-check of what's implemented, decided rules, dev commands, "where things live" map) | in-progress + versioning/migration discipline | frozen, marked archived |
+| `AGENTS.md` | terse (rules/setup/validation) | rich (reality-check of what's implemented, decided rules, dev commands, "where things live" map) | in-progress + versioning/migration discipline | frozen, marked archived |
 | `README.md` | full outward-facing (status, limitations, next steps) | short — AGENTS.md is the hub, README just orients | polished for external consumers (install, badges, supported versions) | frozen, marked archived |
 | Spec | single `SPEC.md` | `specs/NNN-slug/{spec,plan,tasks}.md` (spec-kit) | same as in-progress | none required |
 | ADRs | none | `specs/decisions/ADR-NNNN` | same | none |
 | Governing principles | none | `.specify/memory/constitution.md` (full spec-kit scaffolding, not a lookalike) | same | none |
 | `tasks/issue-N-*.md` | created on demand per issue | same, coexists with `specs/NNN` for planned feature work | same | none |
-| Extras | — | project reference doc if useful (iklo's `LANGUAGE.md`) | `CHANGELOG.md`, maybe `SECURITY.md` (obsidian-hivemind precedent) | — |
+| Extras | — | project reference doc if useful (e.g. `LANGUAGE.md`) | `CHANGELOG.md`, maybe `SECURITY.md` | — |
 
-"In-progress" means adopting iklo's actual `.specify/` spec-kit machinery
+"In-progress" means adopting the full `.specify/` spec-kit machinery
 wholesale (templates, scripts, `/speckit.*` slash commands included), not a
 hand-rolled imitation of its folder names.
 
@@ -143,9 +131,7 @@ unrelated work.
 ## Non-goals
 
 - No git hook or CI enforcement of this standard (see above).
-- No retroactive rewrite of iklo's already-working `.specify/` setup — it's
-  the reference implementation for `in-progress`, not something to change to
-  fit a new abstraction.
+- Preserve existing working Spec Kit installations.
 - No requirement that every repo immediately jump to its "correct" tier —
   this spec defines the target shape; migration happens per-repo, on demand,
   via the `repo-standard` skill once it exists.
@@ -153,6 +139,6 @@ unrelated work.
 ## Open follow-ups (not blocking this spec)
 
 - Implement the `repo-standard` skill itself (audit + scaffold).
-- Decide `stage` for each of the 6 repos and write/update their `repo.toml`.
+- Decide `stage` for each participating repository and write/update its `repo.toml`.
 - Roll AGENTS.md/README/folder changes out per repo, per its tier, each
   through the normal issue → worktree → PR flow — not a single mass edit.

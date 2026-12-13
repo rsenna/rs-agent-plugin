@@ -1,15 +1,13 @@
 # Issue #33 — Cross-project skill management
 
-https://github.com/rsenna/rs-agent-plugin/issues/33
-
 ## Tasks
 
-Dependency order: Task 1 confirms the interface and safety contract; Tasks 2–4 build the inventory, update, and parity capabilities; Task 5 documents and validates the complete workflow. Keep the tool generic: do not depend on Guiltty-specific paths or names.
+Dependency order: Task 1 confirms the interface and safety contract; Tasks 2–4 build the inventory, update, and parity capabilities; Task 5 documents and validates the complete workflow. Keep the tool generic: do not depend on project-specific paths or names.
 
 - [ ] **1 — Confirm the skill-fleet tool and safe-update contract** 🔒ask-first
   - Acceptance: agree whether the deliverable is one reusable skill/CLI (recommended) and settle the default behavior for modified installs, backup retention, and declared patch overlays before implementation. Record the three states—upstream, re-published/adapted, and metadata-less/local—and the chosen interface in a design note.
-  - Verify: review the proposed behavior against all issue acceptance criteria and confirm no Guiltty-specific assumptions or new dependencies are required without approval.
-  - Files: `docs/superpowers/specs/2026-10-21-cross-project-skill-management-design.md`
+  - Verify: review the proposed behavior against all issue acceptance criteria and confirm no project-specific assumptions or new dependencies are required without approval.
+  - Files: `decisions/2026-10-21-cross-project-skill-management-design.md`
 
 - [ ] **2 — Add installed-skill inventory and drift reporting**
   - Acceptance: tooling reads the installed inventory from `gh skill list --json skillName,sourceURL,agentHosts,scope,version`, groups duplicate per-agent rows by skill, and reports upstream/re-published/local state. For metadata-backed installs, it distinguishes clean from locally modified content against the recorded `github-tree-sha` while accounting for installer-injected `SKILL.md` metadata and relevant normalization; metadata-less skills are explicitly reported. Extra untracked files are not falsely reported as upstream drift.

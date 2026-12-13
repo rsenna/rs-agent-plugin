@@ -18,8 +18,7 @@ wherever this `fix-mapped-issue` skill itself was loaded from):
 
 ## Portability — read the project's specifics first
 From the project's `AGENTS.md`: the **base branch** and the
-**quality gate command + coverage bar** (e.g. `what-about`:
-`mix precommit --cover`, ≥ 90% — see AGENTS.md:23–30). Pass the base branch as
+**quality gate command + coverage bar** (for example, `mix precommit --cover` with a 90% threshold). Pass the base branch as
 `BASE=` to `pr.sh`.
 
 ## Do this (per task, until the issue is done)

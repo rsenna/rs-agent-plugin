@@ -147,7 +147,14 @@ graphify-out/*
 !graphify-out/graph.json
 !graphify-out/GRAPH_REPORT.md
 EOF
+unset REPO_STANDARD_SPECIFY_REF
+out="$(run_expect_fail "$repo5" scaffold)"
+assert_contains "$out" "REPO_STANDARD_SPECIFY_REF"
+[[ ! -e "$repo5/README.md" ]] || fail "missing template caused partial writes"
 ref="$TMP_ROOT/ref-specify"
+mkdir -p "$ref"
+out="$(REPO_STANDARD_SPECIFY_REF="$ref" run_expect_fail "$repo5" scaffold)"
+assert_contains "$out" "memory/constitution.md"
 mkdir -p "$ref/memory"
 cat > "$ref/memory/constitution.md" <<'EOF'
 # Constitution — reference
@@ -155,4 +162,11 @@ EOF
 REPO_STANDARD_SPECIFY_REF="$ref" run_expect_ok "$repo5" scaffold >/dev/null
 [[ -f "$repo5/.specify/memory/constitution.md" ]] || fail "constitution.md not restored from reference"
 
+run_expect_ok "$repo5" scaffold >/dev/null
+repo6="$TMP_ROOT/fresh"
+mkdir -p "$repo6"
+git -C "$repo6" init -q
+cp "$repo5/repo.toml" "$repo6/"
+REPO_STANDARD_SPECIFY_REF="$ref" run_expect_ok "$repo6" scaffold >/dev/null
+cmp "$ref/memory/constitution.md" "$repo6/.specify/memory/constitution.md"
 echo "ok"

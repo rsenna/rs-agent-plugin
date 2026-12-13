@@ -27,8 +27,7 @@ comment for the env vars that control which Doppler project/config), never
 whatever personal `gh auth` account or global git identity happens to be
 ambient. This isn't optional or best-effort: every subcommand dies loudly if
 those secrets aren't reachable, rather than silently falling back to the
-ambient identity — that silent fallback is exactly what leaked a personal
-GitHub account into commits and PR comments before this existed. Commit
+ambient identity. Commit
 identity is scoped to just the task's own worktree (via git's
 `--worktree`-level config), so it never touches the shared checkout's own
 identity.
@@ -59,7 +58,7 @@ shared checkout's working directory is never touched, never needs stashing,
 and can't collide with the task branch's own changes.
 
 The centralized location means agent-created worktrees never appear alongside
-personal repo checkouts (e.g. inside `~/REPO/ME`) — they live under a
+personal repo checkouts — they live under a
 separate, clearly agent-owned directory.
 
 Override with `PR_WORKTREE_ROOT=<absolute-path>` for non-standard layouts
@@ -188,10 +187,10 @@ as a parent declaration.
 
    ```bash
    # Reply with an inline message:
-   pr.sh reply 27 3623709612 "Fixed in abc1234. ..."
+   pr.sh reply 27 "$REVIEW_COMMENT_ID" "Fixed in abc1234. ..."
 
    # Or reply from a file:
-   pr.sh reply 27 3623709612 /tmp/reply.md
+   pr.sh reply 27 "$REVIEW_COMMENT_ID" /tmp/reply.md
    ```
 
    For a general/top-level PR comment that isn't tied to any thread
@@ -247,9 +246,9 @@ BASE=main DRY_RUN=1 "$P" open "feat: foo"          # preview the gh command with
 "$P" checks 17                             # list CI check results (SonarQube/SonarCloud etc. included)
 "$P" comment 17 "Status update: ..."               # general/top-level PR comment (inline)
 "$P" comment 17 /tmp/comment.md                    # general/top-level PR comment (file)
-"$P" comment-delete 5148799955                     # delete a prior comment (id from its URL)
-"$P" reply 17 3623709612 "Fixed in abc1234."       # reply to a thread (inline)
-"$P" reply 17 3623709612 /tmp/reply.md             # reply to a thread (file)
+"$P" comment-delete "$ISSUE_COMMENT_ID"                     # delete a prior comment (id from its URL)
+"$P" reply 17 "$REVIEW_COMMENT_ID" "Fixed in abc1234."       # reply to a thread (inline)
+"$P" reply 17 "$REVIEW_COMMENT_ID" /tmp/reply.md             # reply to a thread (file)
 "$P" comment 17 $'> quoted text\nAcknowledged.'    # PR-level quote-reply (bot identity); $'...' for a real newline
 # ...only once the PR is merged or abandoned, never right after `open`:
 BASE=main "$P" cleanup                     # verify pristine, remove worktree, print main checkout path

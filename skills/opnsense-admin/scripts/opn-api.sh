@@ -2,12 +2,12 @@
 # Thin wrapper around OPNsense's REST API.
 #
 # Usage (credentials already in your own env):
-#   OPN_HOST=192.168.0.1 OPN_PORT=8443 OPN_KEY=... OPN_SECRET=... \
+#   OPN_HOST=192.0.2.1 OPN_PORT=8443 OPN_KEY=... OPN_SECRET=... \
 #     ./opn-api.sh /api/core/firmware/status
 #   ./opn-api.sh /api/crowdsec/general/set -X POST -H "Content-Type: application/json" -d '{"general":{"agent_enabled":"1"}}'
 #
 # Usage (credentials sourced from Doppler at call time instead):
-#   OPN_HOST=192.168.0.1 OPN_PORT=8443 DOPPLER_TOKEN=dp.st.xxx \
+#   OPN_HOST=192.0.2.1 OPN_PORT=8443 DOPPLER_TOKEN=dp.st.xxx \
 #     ./opn-api.sh /api/core/firmware/status
 #   # optionally override the secret names Doppler stores them under:
 #   DOPPLER_KEY_NAME=OPNSENSE_API_KEY DOPPLER_SECRET_NAME=OPNSENSE_API_SECRET

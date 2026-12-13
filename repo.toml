@@ -1,7 +1,7 @@
-full-name = "rsenna-agent-plugin"
+full-name = "rs-agent-plugin"
 main-language = "Markdown"
-created = "2026-07-22T16:42:08+02:00"
-updated = "2026-07-22T17:04:28+02:00"
+created = "2026-07-22T14:42:08Z"
+updated = "2026-07-22T15:04:28Z"
 favorite = false
 flags = ["agent", "ai", "skills", "github"]
 description = "Personal AI coding agent plugin: GitHub issue to PR workflow, factored into three skills"

@@ -26,7 +26,7 @@
 #   LABEL       label used to mark a mapped issue (default: mapped)
 #   MUST_REMAP_LABEL  label that forces remapping even when LABEL exists (default: must-remap)
 #   PR_BOT_DOPPLER_PROJECT / PR_BOT_DOPPLER_CONFIG  Doppler project/config holding
-#               GHUB_AGENT_PATC (default: homelab/dev) — every gh call this script
+#               GHUB_AGENT_PATC (both settings required) — every gh call this script
 #               makes uses that identity, never whatever personal `gh auth` account
 #               happens to be ambient. Fetched fresh on every invocation; dies loudly
 #               if unreachable rather than silently falling back. Same convention as
@@ -46,8 +46,8 @@ die() {
 # GH_TOKEN, once exported, overrides gh's own ambient `gh auth` active
 # account for every `gh` call this script makes — without touching the
 # user's own global `gh auth` state at all.
-PR_BOT_DOPPLER_PROJECT="${PR_BOT_DOPPLER_PROJECT:-homelab}"
-PR_BOT_DOPPLER_CONFIG="${PR_BOT_DOPPLER_CONFIG:-dev}"
+PR_BOT_DOPPLER_PROJECT="${PR_BOT_DOPPLER_PROJECT:?set PR_BOT_DOPPLER_PROJECT privately}"
+PR_BOT_DOPPLER_CONFIG="${PR_BOT_DOPPLER_CONFIG:?set PR_BOT_DOPPLER_CONFIG privately}"
 # `|| true`: under `set -e`, a failed command substitution here would otherwise
 # kill the script silently, before the `[ -n "$GH_TOKEN" ] || die ...` check below
 # ever runs.

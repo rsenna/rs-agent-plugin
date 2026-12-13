@@ -7,7 +7,7 @@
 ## Quality Gate
 Run these before every push:
 1. `find skills -name '*.sh' -print0 | xargs -0 shellcheck` — keep shell scripts lint-clean.
-2. `graphify update .` (external skill, not shipped in this repo — see `docs/superpowers/specs/2026-08-19-graphify-gitignore-standard-design.md`) — refresh the committed graph artifacts (`graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`).
+2. `graphify update .` (external skill, not shipped in this repo — see `decisions/2026-08-19-graphify-gitignore-standard-design.md`) — refresh the committed graph artifacts (`graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`).
    - If doc-only changes skipped topology updates, the tool reports that it left the outputs untouched; commit the log-friendly message alongside source edits.
    - **Check `graphify-out/GRAPH_REPORT.md`'s title line (`head -1`).** `graphify` names it after the real (symlink-resolved) working-directory basename, which under this repo's worktree-per-branch workflow (see "Worktrees, not the shared checkout" in the `pull-request-process` skill) is always the branch/worktree directory name, never `rs-agent-plugin`. If it's wrong, hand-correct just that one line to `# Graph Report - rs-agent-plugin  (<date graphify printed>)` before committing — always fix it, every time it's touched; don't leave it wrong and tell reviewers it's a known limitation (that produced an inconsistent "won't fix on one PR, hand-fixed on the next" result in practice — see PR #34 vs #35).
 
@@ -15,7 +15,7 @@ If a new language/tooling shows up, extend this list rather than skipping the ga
 
 ### One-time setup: graphify merge driver
 
-`graphify-out/graph.json`/`GRAPH_REPORT.md` are generated, so a textual 3-way merge between branches that each regenerated them conflicts even when nothing meaningful diverged. `.gitattributes` routes both through a custom merge driver (`skills/repo-standard/graphify-merge-driver.sh`) that regenerates instead of diffing — see [the design doc](docs/superpowers/specs/2026-10-26-graphify-merge-driver-design.md). Registration is local git config, not something a commit can ship — run once per clone, resolving the install root the same way the README's install recipe does, and quoting the resolved path (git runs the registered command through a shell, so an unquoted path with a space or shell metacharacter either fails to launch or gets interpreted as shell syntax):
+`graphify-out/graph.json`/`GRAPH_REPORT.md` are generated, so a textual 3-way merge between branches that each regenerated them conflicts even when nothing meaningful diverged. `.gitattributes` routes both through a custom merge driver (`skills/repo-standard/graphify-merge-driver.sh`) that regenerates instead of diffing — see [the design doc](decisions/2026-10-26-graphify-merge-driver-design.md). Registration is local git config, not something a commit can ship — run once per clone, resolving the install root the same way the README's install recipe does, and quoting the resolved path (git runs the registered command through a shell, so an unquoted path with a space or shell metacharacter either fails to launch or gets interpreted as shell syntax):
 
 ```bash
 if [ -n "${AGENT_SKILLS_ROOT:-}" ]; then
@@ -32,7 +32,7 @@ git config merge.graphify.driver "'$DRIVER' %O %A %B %P"
 The driver is best-effort, not a substitute for the gate: always rerun `graphify update .` after any merge, same as step 2 above.
 
 ## Identity & Secrets
-`pr.sh` fetches the agent's git/gh identity fresh from Doppler on every invocation (`doppler secrets get GHUB_AGENT_PATC`/`GHUB_AGENT_USERNAME`/`GHUB_AGENT_EMAIL`, project/config from `PR_BOT_DOPPLER_PROJECT`/`PR_BOT_DOPPLER_CONFIG`, default `homelab`/`dev`) — never the ambient `gh auth`/git identity. Authenticate the `doppler` CLI in your environment (e.g. `doppler login`, or a configured service token) so those secrets are reachable; `pr.sh` dies loudly rather than falling back if they aren't.
+`pr.sh` fetches the agent's git/gh identity fresh from Doppler on every invocation (`doppler secrets get GHUB_AGENT_PATC`/`GHUB_AGENT_USERNAME`/`GHUB_AGENT_EMAIL`, project/config from `PR_BOT_DOPPLER_PROJECT`/`PR_BOT_DOPPLER_CONFIG`, both required in the private environment) — never the ambient `gh auth`/git identity. Authenticate the `doppler` CLI in your environment (e.g. `doppler login`, or a configured service token) so those secrets are reachable; `pr.sh` dies loudly rather than falling back if they aren't.
 
 ## Code Review Workflow
 1. Branch: `BASE=main pr.sh start feature/<slug>` — cd into printed path.
@@ -50,4 +50,4 @@ The driver is best-effort, not a substitute for the gate: always rerun `graphify
 
 ## Documentation Expectations
 - README stays tool-agnostic; for deeper operational detail update this file.
-- Specs under `docs/superpowers/specs/` capture historical design decisions; update them if renames change recorded identifiers.
+- Specs under `decisions/` capture historical design decisions; update them if renames change recorded identifiers.

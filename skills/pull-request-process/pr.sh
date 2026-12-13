@@ -56,18 +56,15 @@
 #                         subdirectory named after the repo is appended automatically
 #                         (default: ~/.local/share/copilot-worktrees). Must be an
 #                         absolute path. Override to put worktrees on a different disk or
-#                         mount point. Never set this to a directory under ~/REPO/ME (or
-#                         wherever your personal repo checkouts live) — that defeats the
-#                         whole purpose of this default.
+#                         mount point. Never set this to a directory alongside primary checkouts.
 #   REVIEWED              set to 1 to confirm a requesting-code-review pass has been run on the
 #                         changes and anything it flagged has been addressed. `push` refuses to
 #                         run without it — self-review before push catches what bots would flag
 #                         anyway, just before it's public on the PR instead of after.
 #   PR_BOT_DOPPLER_PROJECT / PR_BOT_DOPPLER_CONFIG  Doppler project/config holding the agent
-#                         identity secrets below (default: homelab/dev). Every gh call and every
+#                         identity secrets below (both settings required). Every gh call and every
 #                         commit this script makes uses this identity, NEVER whatever personal
-#                         `gh auth`/git identity happens to be ambient — that's what silently
-#                         leaked a personal account into commits/PR comments before this existed.
+#                         `gh auth`/git identity happens to be ambient.
 #                         Requires GHUB_AGENT_PATC (a gh token), GHUB_AGENT_USERNAME, and
 #                         GHUB_AGENT_EMAIL to exist in that Doppler config. Fetched fresh on
 #                         every invocation (never cached to disk); if Doppler/the secrets aren't
@@ -87,8 +84,8 @@ die()  { printf '\033[1;31m[pr] %s\033[0m\n' "$*" >&2; exit 1; }
 # account for every `gh` call this script (and anything it spawns) makes —
 # without touching the user's own global `gh auth` state at all. Git commit
 # identity is handled separately in cmd_start, scoped to just that worktree.
-PR_BOT_DOPPLER_PROJECT="${PR_BOT_DOPPLER_PROJECT:-homelab}"
-PR_BOT_DOPPLER_CONFIG="${PR_BOT_DOPPLER_CONFIG:-dev}"
+PR_BOT_DOPPLER_PROJECT="${PR_BOT_DOPPLER_PROJECT:?set PR_BOT_DOPPLER_PROJECT privately}"
+PR_BOT_DOPPLER_CONFIG="${PR_BOT_DOPPLER_CONFIG:?set PR_BOT_DOPPLER_CONFIG privately}"
 
 _bot_secret() {
   # `|| true`: under `set -e`, a failed command substitution in an assignment

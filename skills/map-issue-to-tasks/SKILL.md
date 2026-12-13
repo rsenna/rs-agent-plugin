@@ -22,8 +22,7 @@ The enrichment template is at `templates/issue-enrichment.md`, relative to that 
      is already present.
    - If `mapped` is present and `must-remap` is absent, confirm before remapping.
 2. **Explore the codebase** for the modules/files this touches. Use the
-   project's own affordances (e.g. `what-about` has a `run-what-about` skill and
-   a `tasks/` convention). Cite concrete file paths.
+   project's own development skills and task conventions. Cite concrete file paths.
 3. **Enrich.** Fill the template (copy it, replace the `<!-- … -->` guidance):
    Analysis, Context & affected areas, Acceptance criteria, Non-goals, Open
    questions, Task breakdown. Write it to a scratch file.
@@ -31,7 +30,7 @@ The enrichment template is at `templates/issue-enrichment.md`, relative to that 
    `planning-and-task-breakdown` skills to turn the acceptance criteria into
    small, verifiable, dependency-ordered tasks. Render them in **the project's
    task format** — match an existing example if the repo has one (e.g.
-   `what-about`'s `tasks/todo.md`: `**ID — Title** 🔒gate`, then `Acceptance:` /
+   `tasks/todo.md`: `**ID — Title** 🔒gate`, then `Acceptance:` /
    `Verify:` / `Files:`, where **`Verify:` always includes the project's quality
    gate**; add dependency/milestone notes à la `tasks/plan.md`). If the repo has
    no `tasks/` convention, create `tasks/issue-<n>-<slug>.md` with that shape.
@@ -96,8 +95,8 @@ one the agent is currently sitting in.
 
 ```bash
 I=<this-skill's-own-directory>/issue.sh   # wherever your installer put this skill
-DRY_RUN=1 "$I" create rsenna/rs-agent-plugin "Title" body.md   # preview
-"$I" create rsenna/rs-agent-plugin "Title" body.md             # post it for real
+DRY_RUN=1 "$I" create "$OWNER_REPO" "Title" body.md   # preview
+"$I" create "$OWNER_REPO" "Title" body.md             # post it for real
 ```
 
 This is not part of the numbered workflow above — it's a standalone

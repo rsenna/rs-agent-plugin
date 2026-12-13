@@ -1,7 +1,6 @@
 # PatchMon API - lessons learned
 
-From a real session automating patch policies + failure notifications for a
-13-host / 7-group homelab fleet. PatchMon's public docs
+These notes cover patch policies and failure notifications for grouped hosts. PatchMon's public docs
 (`patchmon-api-integrations-guide.md`, `patchmon-admin-guide.md`) cover the
 agent-facing and read-heavy endpoints reasonably well, but several admin
 endpoints actually used here are either wrong in the docs or missing
@@ -113,8 +112,7 @@ Poll `GET /patching/runs/{patch_run_id}` for `status`
 
 **This is a real, immediate action** when the resolved policy is `immediate`
 (the default if no policy is assigned) - it runs the actual package manager
-on the actual host right now. Verified end-to-end once, deliberately against
-a low-criticality host, before ever wiring this into anything scheduled.
+on the actual host right now. Verify on an approved low-criticality host before scheduling.
 
 ## Patch policies don't schedule themselves
 
@@ -134,7 +132,7 @@ for host_id in $(curl -sk -H "Authorization: Bearer $JWT" "$BASE/api/v1/hosts" \
   curl -sk -X POST -H "Authorization: Bearer $JWT" -H "Content-Type: application/json" \
     -d "{\"host_id\":\"$host_id\",\"patch_type\":\"patch_all\"}" \
     "$BASE/api/v1/patching/trigger"
-  sleep 15   # avoid slamming shared storage (e.g. several LXCs on one Proxmox host) at once
+  sleep 15   # stagger requests to reduce shared storage load
 done
 ```
 
@@ -149,6 +147,4 @@ A policy applied to "some" host groups looks, from the outside (a single
 everything - the count of assignments isn't shown in the list view. Always
 `GET /patching/policies/{id}` and cross-reference `assignments[].target_id`
 against the full `GET /host-groups` list before assuming coverage is
-complete. In one real case, a pre-existing policy silently missed the
-largest host group (8 of 13 hosts) because it was set up before that group
-existed.
+complete. A policy created before a new group may silently omit that group.

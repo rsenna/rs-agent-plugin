@@ -1,7 +1,5 @@
 # Issue #30 — Add a check-uncommitted-work skill
 
-https://github.com/rsenna/rs-agent-plugin/issues/30
-
 ## Tasks
 
 - [ ] **1 — Add shared-checkout detection and state classification**

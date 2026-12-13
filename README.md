@@ -117,4 +117,24 @@ Everything else under `graphify-out/` (`graph.html`, `manifest.json`, `cost.json
 
 #### Merge conflicts on `graph.json`/`GRAPH_REPORT.md`
 
-Both files are generated, so a textual 3-way merge between branches that each regenerated the graph conflicts even when nothing about its meaning diverged. `.gitattributes` routes them through a custom merge driver that regenerates instead of diffing — see `AGENTS.md` for the one-time per-clone setup command, and [the design doc](docs/superpowers/specs/2026-10-26-graphify-merge-driver-design.md) for the full rationale.
+Both files are generated, so a textual 3-way merge between branches that each regenerated the graph conflicts even when nothing about its meaning diverged. `.gitattributes` routes them through a custom merge driver that regenerates instead of diffing — see `AGENTS.md` for the one-time per-clone setup command, and [the design doc](decisions/2026-10-26-graphify-merge-driver-design.md) for the full rationale.
+
+## Private configuration
+
+Set `PR_BOT_DOPPLER_PROJECT` and `PR_BOT_DOPPLER_CONFIG` in the
+operator environment before using the issue or pull request helpers.
+They no longer select a deployment by default.
+
+For `repo-standard scaffold`, set `REPO_STANDARD_SPECIFY_REF` to a trusted
+`.specify` template when the target needs Spec Kit files. The template must
+include `memory/constitution.md`. Audits do not need a template.
+
+For shared memory, configure `HINDSIGHT_PROFILE`, `HINDSIGHT_URL`
+and `HINDSIGHT_BANK` privately. See the [skill](skills/hindsight-homelab/SKILL.md)
+for destination checks. Do not commit machine-specific settings.
+
+## Design decisions
+
+[Decision records](decisions/) explain why the project adopted a design.
+Follow current skill instructions for operational steps. Before publishing,
+review generated graph output as well as documentation for private details.

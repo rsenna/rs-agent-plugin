@@ -1,9 +1,7 @@
 # OPNsense API — lessons learned
 
-Field notes from actually driving an OPNsense 26.x box end-to-end via its REST
-API: enabling CrowdSec, standing up a WireGuard server+peer, gating HAProxy
-backends behind a source-IP ACL, and recovering from a box stuck mid major
-upgrade. Read the relevant section before doing the analogous thing again.
+Examples for OPNsense 26.x use documentation-only addresses. Verify API
+compatibility with the target version before applying any changes.
 
 ## Contents
 - [Finding the API in the first place](#finding-the-api-in-the-first-place)
@@ -68,8 +66,8 @@ form-widget representation:
 
 Don't POST that structure back. Send a plain comma-separated string of the
 keys (or values, for simple CSV-style fields) you want selected instead:
-`"linkedAcls": "abc-123,def-456"`. Same applies to `tunneladdress: "10.0.0.1/24"`,
-`dns: "192.168.0.1"`, etc. — plain strings in, structured dicts out.
+`"linkedAcls": "abc-123,def-456"`. Same applies to `tunneladdress: "203.0.113.1/24"`,
+`dns: "192.0.2.1"`, etc. — plain strings in, structured dicts out.
 
 ## Save vs. apply
 
@@ -197,7 +195,7 @@ referencing it, not the other way round:
 ```
 POST /api/wireguard/client/addClient
 {"client": {"enabled":"1","name":"...","pubkey":"<CLIENT_PUBKEY>",
-            "psk":"<PSK>","tunneladdress":"10.10.10.2/32",
+            "psk":"<PSK>","tunneladdress":"198.51.100.2/32",
             "serveraddress":"<public-ip-or-hostname>","serverport":"51820",
             "keepalive":"25"}}
 # -> returns {"uuid": "<client-uuid>"}
@@ -206,7 +204,7 @@ POST /api/wireguard/server/addServer
 {"server": {"enabled":"1","name":"...","instance":"0",
             "pubkey":"<SERVER_PUBKEY>","privkey":"<SERVER_PRIVKEY>",
             "port":"51820","dns":"<lan-dns-ip>",
-            "tunneladdress":"10.10.10.1/24","peers":"<client-uuid>"}}
+            "tunneladdress":"198.51.100.1/24","peers":"<client-uuid>"}}
 
 POST /api/wireguard/general/set
 {"general": {"enabled":"1"}}
@@ -232,7 +230,7 @@ without touching the routing logic for everything else:
 ```
 POST /api/haproxy/settings/addAcl
 {"acl": {"name":"srcIsTrustedAdmin_condition","expression":"src",
-         "src":"192.168.0.0/24 10.10.10.0/24"}}
+         "src":"192.0.2.0/24 198.51.100.0/24"}}
 # -> returns {"uuid": "<new-acl-uuid>"}
 
 GET /api/haproxy/settings/getAction/<action-uuid>

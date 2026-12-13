@@ -12,7 +12,7 @@
 #
 # Registration is local git config, not something a commit can ship (same
 # reason graphify's own post-commit hook is documented, not auto-installed —
-# see docs/superpowers/specs/2026-08-19-graphify-gitignore-standard-design.md).
+# see decisions/2026-08-19-graphify-gitignore-standard-design.md).
 # One-time per clone:
 #   git config merge.graphify.driver "'<path-to-this-script>' %O %A %B %P"
 # then reference it from .gitattributes via `merge=graphify` on the two

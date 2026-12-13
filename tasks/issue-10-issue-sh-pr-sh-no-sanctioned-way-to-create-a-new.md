@@ -1,7 +1,5 @@
 # Issue #10 — issue.sh/pr.sh: no sanctioned way to create a new issue under the bot identity
 
-https://github.com/rsenna/rs-agent-plugin/issues/10
-
 ## Tasks
 
 - [x] **1 — Add `create` subcommand to `issue.sh` with bot-identity enforcement**
