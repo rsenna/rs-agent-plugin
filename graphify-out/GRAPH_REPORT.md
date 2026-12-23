@@ -1,17 +1,17 @@
-# Graph Report - rs-agent-plugin  (2026-12-13)
+# Graph Report - rs-agent-plugin  (2026-12-23)
 
 ## Corpus Check
-- 53 files · ~42,803 words
+- 54 files · ~44,039 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 5, .fish 3, .dir 2)
 
 ## Summary
-- 448 nodes · 537 edges · 48 communities (27 shown, 21 thin omitted)
+- 453 nodes · 542 edges · 49 communities (28 shown, 21 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `47d52623`
+- Built from commit: `2f7df871`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -55,6 +55,7 @@
 - opn-api.sh
 - patchmon-api.sh
 - Issue #44 — Racket development skills and opt-in preference
+- restore-shared-checkout.sh
 
 ## God Nodes (most connected - your core abstractions)
 1. `pr.sh script` - 14 edges
@@ -74,7 +75,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (48 total, 21 thin omitted)
+## Communities (49 total, 21 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
@@ -184,16 +185,20 @@ Nodes (4): DIRTY, NEEDS_DECISION, SAFE, audit.sh script
 Cohesion: 0.40
 Nodes (4): Before wiring up anything automated, Getting access, PatchMon administration via REST API, The core model
 
+### Community 27 - "Check Uncommitted Work"
+Cohesion: 0.40
+Nodes (4): Check Uncommitted Work, Classify each path, Restore the shared checkout, Triage and recovery
+
 ## Knowledge Gaps
 - **3 isolated node(s):** `SAFE`, `NEEDS_DECISION`, `DIRTY`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 277 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 279 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `repo-standard` connect `Starter content for `scaffold`` to `Agent Operations Guide`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
 - **What connects `SAFE`, `NEEDS_DECISION`, `DIRTY` to the rest of the system?**
   _3 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**

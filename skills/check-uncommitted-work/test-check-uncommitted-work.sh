@@ -3,6 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$SCRIPT_DIR/check-uncommitted-work.sh"
+RESTORE="$SCRIPT_DIR/restore-shared-checkout.sh"
 TMP_ROOT="$(mktemp -d)"
 trap 'rm -rf "$TMP_ROOT"' EXIT
 
@@ -161,5 +162,92 @@ if out="$(cd "$linked" && HOME="$TMP_ROOT/home" XDG_CONFIG_HOME="$TMP_ROOT/confi
   fail "expected linked-worktree invocation to fail"
 fi
 assert_contains "$out" "this is a linked worktree"
+
+# Restoration requires both explicit attestations and refuses to touch local state.
+remote="$TMP_ROOT/restore-remote.git"
+git init -q --bare -b main "$remote"
+repo="$(init_repo restore)"
+git -C "$repo" remote add origin "$remote"
+git -C "$repo" push -q origin main
+git -C "$repo" switch -q -c old-task
+if out="$(cd "$repo" && "$RESTORE" 2>&1)"; then
+  fail "restoration succeeded without confirmation"
+fi
+assert_contains "$out" "confirmation"
+if out="$(cd "$repo" && "$RESTORE" --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded without extraction attestation"
+fi
+assert_contains "$out" "confirmation"
+git -C "$repo" push -q origin main:refs/heads/new-default
+git --git-dir="$remote" symbolic-ref HEAD refs/heads/new-default
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded with a stale origin/HEAD"
+fi
+assert_contains "$out" "remote default branch"
+[[ "$(git -C "$repo" branch --show-current)" == old-task ]] || fail "branch changed with stale origin/HEAD"
+git --git-dir="$remote" symbolic-ref HEAD refs/heads/main
+git -C "$repo" update-index --assume-unchanged base.txt
+printf 'hidden modification\n' >> "$repo/base.txt"
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded with an assume-unchanged path"
+fi
+assert_contains "$out" "index flags"
+[[ "$(git -C "$repo" branch --show-current)" == old-task ]] || fail "branch changed with hidden changes"
+git -C "$repo" update-index --no-assume-unchanged base.txt
+printf 'base\n' > "$repo/base.txt"
+printf 'unextracted\n' > "$repo/leftover.txt"
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded with unextracted work"
+fi
+assert_contains "$out" "checkout contains local or ignored state"
+[[ "$(git -C "$repo" branch --show-current)" == old-task ]] || fail "branch changed on refusal"
+[[ -f "$repo/leftover.txt" ]] || fail "restoration lost local work"
+rm "$repo/leftover.txt"
+mkdir -p "$repo/cache"
+printf 'ignored\n' > "$repo/cache/ignored"
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded with ignored state"
+fi
+assert_contains "$out" "checkout contains local or ignored state"
+rm "$repo/cache/ignored"
+rmdir "$repo/cache"
+mkdir "$repo/empty-directory"
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded with an untracked empty directory"
+fi
+assert_contains "$out" "empty directories"
+rmdir "$repo/empty-directory"
+
+# A newer remote default is fetched and fast-forwarded only after both confirmations.
+upstream="$TMP_ROOT/restore-upstream"
+git clone -q "$remote" "$upstream"
+git -C "$upstream" config user.name test
+git -C "$upstream" config user.email test@example.invalid
+printf 'upstream\n' >> "$upstream/base.txt"
+git -C "$upstream" commit -qam upstream
+git -C "$upstream" push -q origin main
+out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"
+assert_contains "$out" "restored main"
+[[ "$(git -C "$repo" branch --show-current)" == main ]] || fail "did not switch to main"
+[[ "$(git -C "$repo" rev-parse HEAD)" == "$(git -C "$upstream" rev-parse HEAD)" ]] || fail "did not fast-forward"
+
+# Local committed work that isn't an ancestor of the current remote stays untouched.
+git -C "$repo" switch -q -c unmerged
+printf 'not integrated\n' > "$repo/unmerged.txt"
+git -C "$repo" add unmerged.txt
+git -C "$repo" commit -qm unmerged
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded with unintegrated commits"
+fi
+assert_contains "$out" "current HEAD is not an ancestor"
+[[ "$(git -C "$repo" branch --show-current)" == unmerged ]] || fail "branch changed despite unintegrated commits"
+
+# Linked worktrees must never be treated as the shared checkout.
+linked="$TMP_ROOT/restore-linked"
+git -C "$repo" worktree add -q -b linked-restore "$linked" main
+if out="$(cd "$linked" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded in a linked worktree"
+fi
+assert_contains "$out" "not a linked worktree"
 
 printf 'ok\n'

@@ -23,3 +23,20 @@ The audit also inventories all Git worktrees and reports each path, branch, lock
 User patterns are additional Bash glob patterns, one per line, relative to the repository root, in XDG_CONFIG_HOME/check-uncommitted-work/noisy-paths or, when XDG_CONFIG_HOME is unset, $HOME/.config/check-uncommitted-work/noisy-paths. Blank lines and lines whose first character is # are ignored. For example, a custom pattern could be cache/tool-output/*.
 
 Patterns only classify paths; they never delete, stash, restore, or otherwise change checkout state. Do not treat KNOWN_NOISE as permission to discard anything.
+
+## Triage and recovery
+
+Report each path and its evidence as **real work**, **tool noise**, or **ambiguous**. Inspect tracked changes (both staged and unstaged), untracked and ignored contents before deciding; matching a noise pattern alone is not proof that a path is disposable. Ask the user about ambiguous ownership or intent. Exact-path references in issues, PRs or comments, when available, are supporting evidence, not proof; a missing reference does not make a file noise.
+
+- **Real work:** explain what should be preserved and ask for approval to recover it. Use `pull-request-process` to create a fresh worktree from the current remote default branch; do not commit on the shared checkout's incidental branch. Transfer only the approved changes, including deletions, binary files and any distinct staged/unstaged changes, without overwriting existing work. Compare the resulting diff and file contents to the originals with the user before shipping through that skill. Keep the originals until the user confirms recovery.
+- **Tool noise:** recommend a path-specific stash rather than deletion. Explain that stashing changes the checkout, and obtain explicit approval for the exact paths and command first. Include untracked or ignored paths explicitly as appropriate (`git stash push --include-untracked` or `--all` with pathspecs); verify the stash contains the intended files and be aware Git does not preserve empty directories. Never stash unrelated paths. Suggest a targeted `.gitignore` entry for recurring untracked artifacts; ignore rules do not stop rewrites of tracked files.
+- **Ambiguous:** show the relevant status and content evidence, ask the user, and leave the state untouched. Do not treat ambiguity as permission to stash, overwrite or discard.
+
+## Restore the shared checkout
+
+Offer restoration only after the user has verified that recoverable changes and committed branch work are safely preserved, and separately confirms switching and fast-forwarding the shared checkout. The confirmation flags below represent those two explicit user decisions; an agent must not supply them merely because an audit ran. With approval, from the shared checkout:
+
+    R=<this-skill's-own-directory>/restore-shared-checkout.sh
+    "$R" --confirm-extracted --confirm-restoration
+
+This verifies `origin/HEAD` against the remote's advertised default, fetches that branch, switches to the existing local default branch and fast-forwards it. It refuses detached HEAD, linked worktrees, any tracked, untracked or ignored state, empty directories, submodules, index flags that can hide changes, missing or stale default branches, and current or local-default commits not ancestral to the fetched default. This is intentionally stricter than the audit's patch-equivalence detection: squash-merged or cherry-picked branches need manual review. Preserve and move or stash remaining state with separate user approval; do not delete it to make the command pass. Git may also refuse a switch when another worktree holds the default branch. If any check fails, stop and surface the reason; never force the switch or reset.
