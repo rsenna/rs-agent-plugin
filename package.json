@@ -1,1 +1,26 @@
-{}
+{
+  "name": "rs-agent-plugin",
+  "private": true,
+  "devDependencies": {
+    "skills": "1.12.2"
+  },
+  "skills": [
+    {
+      "source": "obra/superpowers",
+      "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "skills": ["requesting-code-review"]
+    },
+    {
+      "source": "addyosmani/agent-skills",
+      "ref": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "skills": [
+        "context-engineering",
+        "incremental-implementation",
+        "test-driven-development",
+        "spec-driven-development",
+        "planning-and-task-breakdown",
+        "git-workflow-and-versioning"
+      ]
+    }
+  ]
+}

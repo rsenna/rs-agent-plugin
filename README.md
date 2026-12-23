@@ -24,15 +24,16 @@ install_root.mkdir(parents=True, exist_ok=True)
 for skill_md in sorted((root / "skills").glob("*/SKILL.md")):
     skill_dir = skill_md.parent
     target = install_root / skill_dir.name
-    if target.is_symlink():
-        target.unlink()
-    elif target.exists():
-        raise SystemExit(f"Refusing to overwrite existing directory {target}")
+    if target.exists() or target.is_symlink():
+        print(f"Skipping existing skill: {target}")
+        continue
     target.symlink_to(skill_dir)
 PY
 ```
 
-Override `AGENT_SKILLS_ROOT` if your agent looks elsewhere.
+Override `AGENT_SKILLS_ROOT` if your agent looks elsewhere. Existing skills are
+never replaced; inspect any skipped path before changing it. The scan includes
+`hindsight-homelab`. Restart the agent to refresh its skill catalog.
 
 ### Alternate install: vercel-labs/skills
 
@@ -50,7 +51,7 @@ and symlinks it into each other target agent's own skills folder (e.g.
 `~/.claude/skills/<name>` → `~/.agents/skills/<name>`) — no duplication, and the
 `~/.agents/skills` root matches the python recipe above's own default. Note
 `<name>` there is each `SKILL.md`'s **frontmatter** `name:`, not its directory
-name — identical for 9 of these 11 skills, but `clawhub.obsidian-cli` and
+name — identical to the directory name except for `clawhub.obsidian-cli` and
 `clawhub.obsidian-bases` install under `obsidian-official-cli` and
 `obsidian-bases` respectively via `bunx`/`npx skills` (their frontmatter
 names), vs. their directory names via the python recipe above. Either way
@@ -59,6 +60,37 @@ you two separately-named copies for those two, not a conflict. A project-local
 install (no `-g`) roots the same layout at `./.agents/skills/` instead. Either
 way, every `SKILL.md` in this plugin resolves its own plumbing scripts relative to
 wherever it was actually installed, so both install paths work.
+
+### Shared skill dependencies
+
+The issue and PR workflows also depend on upstream skills listed in
+`package.json`. Install [mise](https://mise.jdx.dev/), then run:
+
+```bash
+mise install node uv
+mise exec -- npm ci --ignore-scripts
+mise exec -- uv sync --locked
+mise exec -- ./node_modules/.bin/skills sync --frozen-lockfile -y
+```
+
+The last command installs the pinned upstream skills into this project's agent
+directories; select agents with `-a <agent>` if auto-detection is not suitable.
+To use them across projects, install them globally instead, selecting your
+agents when prompted (or passing `-a <agent>`):
+
+```bash
+mise exec -- ./node_modules/.bin/skills add obra/superpowers@522986dabe61efd8bee711a6ffe30df679cf6195 \
+  --skill requesting-code-review -g
+mise exec -- ./node_modules/.bin/skills add addyosmani/agent-skills@702dac3bb2282d8c88c003acb15070e21331cd08 \
+  --skill context-engineering --skill incremental-implementation --skill test-driven-development \
+  --skill spec-driven-development --skill planning-and-task-breakdown --skill git-workflow-and-versioning -g
+```
+
+These are upstream-maintained skills; review their contents and security
+assessments before use. `context-engineering` is included because
+`spec-driven-development` references it. Update the revisions here and in
+`package.json` together, then refresh `skills-lock.json` with `skills sync`.
+An agent may need a restart before newly installed skills appear.
 
 ## PR-related Skills
 
@@ -99,15 +131,15 @@ Each skill's `SKILL.md` documents its own commands and guardrails in full.
 
 #### Summary
 
-This repo uses the `graphify` skill to build a queryable knowledge graph of its own codebase: god nodes, community structure, cross-file relationships.
+This repo uses Graphify to build a queryable knowledge graph of its own codebase: god nodes, community structure, cross-file relationships. The `graphifyy` package and its dependencies are locked in `uv.lock`.
 
-After code changes, run `graphify update .` (or `/graphify . --update`) to keep the committed graph current, before it ships into a PR.
+After code changes, run `mise exec -- uv run --locked graphify update .` to keep the committed graph current before it ships into a PR.
 
 #### Queries
 
-For codebase questions, run `graphify query "<question>"` before falling back to raw grep or file browsing (see `AGENTS.md`).
+For codebase questions, run `mise exec -- uv run --locked graphify query "<question>"` before falling back to raw grep or file browsing (see `AGENTS.md`).
 
-`graphify path "<A>" "<B>"` and `graphify explain "<concept>"` work the same way for narrower lookups.
+`mise exec -- uv run --locked graphify path "<A>" "<B>"` and `mise exec -- uv run --locked graphify explain "<concept>"` work the same way for narrower lookups.
 
 #### Files
 
