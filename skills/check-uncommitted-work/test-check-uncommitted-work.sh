@@ -250,4 +250,129 @@ if out="$(cd "$linked" && "$RESTORE" --confirm-extracted --confirm-restoration 2
 fi
 assert_contains "$out" "not a linked worktree"
 
+# Create independent shared/remote pairs for restoration safety regressions.
+init_restore_guard() {
+  local name="$1"
+  guard_remote="$TMP_ROOT/$name-remote.git"
+  git init -q --bare -b main "$guard_remote"
+  guard_repo="$(init_repo "$name")"
+  git -C "$guard_repo" remote add origin "$guard_remote"
+  git -C "$guard_repo" push -q origin main
+  git -C "$guard_repo" switch -q -c old-task
+  guard_upstream="$TMP_ROOT/$name-upstream"
+  git clone -q "$guard_remote" "$guard_upstream"
+  git -C "$guard_upstream" config user.name test
+  git -C "$guard_upstream" config user.email test@example.invalid
+}
+
+# Files created after the audit must not be overwritten by either checkout step.
+wrapper_dir="$TMP_ROOT/git-wrapper"
+mkdir -p "$wrapper_dir"
+cat > "$wrapper_dir/git" <<'GIT'
+#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${1:-}" == "$TEST_INJECT_AT" ]]; then
+  mkdir -p "$(dirname "$TEST_INJECT_FILE")"
+  printf 'concurrent user work\n' > "$TEST_INJECT_FILE"
+fi
+if [[ "${1:-}" == fetch && -n "${TEST_ADVANCE_REMOTE:-}" ]]; then
+  "$TEST_REAL_GIT" "$@"
+  "$TEST_REAL_GIT" --git-dir="$TEST_ADVANCE_REMOTE" update-ref refs/heads/main "$TEST_ADVANCE_OID"
+  exit
+fi
+exec "$TEST_REAL_GIT" "$@"
+GIT
+chmod +x "$wrapper_dir/git"
+real_git="$(command -v git)"
+for step in switch merge; do
+  init_restore_guard "restore-race-$step"
+  mkdir -p "$guard_upstream/cache"
+  printf 'tracked upstream\n' > "$guard_upstream/cache/race.txt"
+  git -C "$guard_upstream" add -f cache/race.txt
+  git -C "$guard_upstream" commit -qm upstream
+  git -C "$guard_upstream" push -q origin main
+  if [[ "$step" == switch ]]; then
+    git -C "$guard_repo" fetch -q origin main
+    git -C "$guard_repo" update-ref refs/heads/main "$(git -C "$guard_upstream" rev-parse HEAD)"
+  fi
+  if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
+      TEST_INJECT_AT="$step" TEST_INJECT_FILE="$guard_repo/cache/race.txt" \
+      "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+    fail "restoration overwrote a concurrent ignored file during $step: $out"
+  fi
+  [[ "$(cat "$guard_repo/cache/race.txt")" == "concurrent user work" ]] ||
+    fail "restoration lost a concurrent ignored file during $step"
+done
+
+# A rewound remote must not destroy the last-known remote-tracking ref.
+init_restore_guard restore-rewind
+old_remote="$(git -C "$guard_repo" rev-parse HEAD)"
+printf 'new remote work\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+git -C "$guard_upstream" push -q origin main
+git -C "$guard_repo" fetch -q origin main
+tracking_before="$(git -C "$guard_repo" rev-parse origin/main)"
+printf 'existing fetch metadata\n' > "$guard_repo/.git/FETCH_HEAD"
+git --git-dir="$guard_remote" update-ref refs/heads/main "$old_remote"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration accepted a rewound remote"
+fi
+assert_contains "$out" "remote default branch"
+[[ "$(git -C "$guard_repo" rev-parse origin/main)" == "$tracking_before" ]] ||
+  fail "restoration rewound the remote-tracking ref"
+[[ "$(cat "$guard_repo/.git/FETCH_HEAD")" == "existing fetch metadata" ]] ||
+  fail "restoration overwrote existing fetch metadata"
+
+# A remote that changes during fetch must not be mistaken for the current default.
+init_restore_guard restore-moving-remote
+printf 'first\n' > "$guard_upstream/first.txt"
+git -C "$guard_upstream" add first.txt
+git -C "$guard_upstream" commit -qm first
+first_remote="$(git -C "$guard_upstream" rev-parse HEAD)"
+printf 'second\n' > "$guard_upstream/second.txt"
+git -C "$guard_upstream" add second.txt
+git -C "$guard_upstream" commit -qm second
+second_remote="$(git -C "$guard_upstream" rev-parse HEAD)"
+git -C "$guard_upstream" push -q origin main
+git --git-dir="$guard_remote" update-ref refs/heads/main "$first_remote"
+if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
+    TEST_INJECT_AT=none TEST_INJECT_FILE="$guard_repo/unused" \
+    TEST_ADVANCE_REMOTE="$guard_remote" TEST_ADVANCE_OID="$second_remote" \
+    "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration accepted a default branch that moved during fetch"
+fi
+assert_contains "$out" "remote default branch changed"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] ||
+  fail "branch changed after the remote moved"
+
+# Incoming gitlinks require manual review even if the current index has none.
+init_restore_guard restore-incoming-submodule
+git -C "$guard_upstream" update-index --add --cacheinfo "160000,$(git -C "$guard_upstream" rev-parse HEAD),nested"
+git -C "$guard_upstream" commit -qm 'add gitlink'
+git -C "$guard_upstream" push -q origin main
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration accepted an incoming submodule"
+fi
+assert_contains "$out" "submodules require manual review"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] ||
+  fail "branch changed before incoming submodule review"
+
+# The local default can contain a gitlink even if the fetched tip removed it.
+init_restore_guard restore-local-submodule
+git -C "$guard_upstream" update-index --add --cacheinfo "160000,$(git -C "$guard_upstream" rev-parse HEAD),nested"
+git -C "$guard_upstream" commit -qm 'add gitlink'
+local_gitlink="$(git -C "$guard_upstream" rev-parse HEAD)"
+git -C "$guard_upstream" update-index --force-remove nested
+git -C "$guard_upstream" commit -qm 'remove gitlink'
+git -C "$guard_upstream" push -q origin main
+git -C "$guard_repo" fetch -q origin main
+git -C "$guard_repo" update-ref refs/heads/main "$local_gitlink"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration accepted a submodule in the local default branch"
+fi
+assert_contains "$out" "submodules require manual review"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] ||
+  fail "branch changed before local-default submodule review"
+
 printf 'ok\n'

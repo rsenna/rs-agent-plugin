@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-25)
 
 ## Corpus Check
-- 56 files · ~44,892 words
+- 56 files · ~45,788 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 460 nodes · 550 edges · 51 communities (30 shown, 21 thin omitted)
+- 462 nodes · 556 edges · 51 communities (31 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cbb7ad85`
+- Built from commit: `6ff80eca`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -78,7 +78,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (51 total, 21 thin omitted)
+## Communities (51 total, 20 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
@@ -165,8 +165,8 @@ Cohesion: 0.29
 Nodes (6): Before changing anything, Discovering the right endpoint, Getting access, OPNsense administration via REST API, Quick-reference gotchas (see references/lessons-learned.md for full detail), Working examples
 
 ### Community 21 - "test-check-uncommitted-work.sh"
-Cohesion: 0.67
-Nodes (5): assert_contains(), fail(), init_repo(), run_audit(), test-check-uncommitted-work.sh script
+Cohesion: 0.62
+Nodes (6): assert_contains(), fail(), init_repo(), init_restore_guard(), run_audit(), test-check-uncommitted-work.sh script
 
 ### Community 22 - "Map Issue → Tasks"
 Cohesion: 0.33
@@ -196,21 +196,25 @@ Nodes (4): Check Uncommitted Work, Classify each path, Restore the shared checko
 Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
+### Community 48 - "restore-shared-checkout.sh"
+Cohesion: 1.00
+Nodes (3): check_checkout(), fail(), restore-shared-checkout.sh script
+
 ### Community 49 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
 Cohesion: 0.18
 Nodes (11): Audit behavior, Change to `repo-standard`, Context, Denylist vs allowlist, graphify as a standard dev-process artifact: `.gitignore` requirement design, Out of scope, Required-paths table, Rollout in this repo (+3 more)
 
 ## Knowledge Gaps
-- **4 isolated node(s):** `rs-agent-plugin-tools`, `SAFE`, `NEEDS_DECISION`, `DIRTY`
+- **4 isolated node(s):** `SAFE`, `NEEDS_DECISION`, `DIRTY`, `rs-agent-plugin-tools`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 283 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `repo-standard` connect `Starter content for `scaffold`` to `Agent Operations Guide`?**
   _High betweenness centrality (0.015) - this node is a cross-community bridge._
-- **What connects `rs-agent-plugin-tools`, `SAFE`, `NEEDS_DECISION` to the rest of the system?**
+- **What connects `SAFE`, `NEEDS_DECISION`, `DIRTY` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

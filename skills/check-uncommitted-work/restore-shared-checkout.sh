@@ -16,20 +16,25 @@ common_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" || fail "cannot
 [[ "$git_dir" == "$common_dir" ]] || fail "run from the shared checkout, not a linked worktree"
 [[ -n "$(git branch --show-current)" ]] || fail "detached HEAD requires manual review"
 
-index_flags="$(git ls-files -v)" || fail "cannot inspect index flags"
-if grep -q '^[a-zS] ' <<< "$index_flags"; then
-  fail "index flags can hide local changes; review assume-unchanged or skip-worktree paths"
-fi
-status="$(git -c core.fsmonitor=false status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
-  fail "cannot inspect checkout state"
-[[ -z "$status" ]] || fail "checkout contains local or ignored state; preserve and remove it from the checkout before restoration"
-empty_dirs="$(find . -name .git -prune -o -type d -empty -print)" ||
-  fail "cannot inspect checkout directories"
-[[ -z "$empty_dirs" ]] || fail "checkout contains empty directories, which Git cannot preserve; review them before restoration"
-submodules="$(git ls-files --stage)" || fail "cannot inspect index"
-if grep -q '^160000 ' <<< "$submodules"; then
-  fail "submodules require manual review before restoration"
-fi
+check_checkout() {
+  local index_flags status empty_dirs submodules
+  index_flags="$(git ls-files -v)" || fail "cannot inspect index flags"
+  if grep -q '^[a-zS] ' <<< "$index_flags"; then
+    fail "index flags can hide local changes; review assume-unchanged or skip-worktree paths"
+  fi
+  status="$(git -c core.fsmonitor=false status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
+    fail "cannot inspect checkout state"
+  [[ -z "$status" ]] || fail "checkout contains local or ignored state; preserve and remove it from the checkout before restoration"
+  empty_dirs="$(find . -name .git -prune -o -type d -empty -print)" ||
+    fail "cannot inspect checkout directories"
+  [[ -z "$empty_dirs" ]] || fail "checkout contains empty directories, which Git cannot preserve; review them before restoration"
+  submodules="$(git ls-files --stage)" || fail "cannot inspect index"
+  if grep -q '^160000 ' <<< "$submodules"; then
+    fail "submodules require manual review before restoration"
+  fi
+}
+
+check_checkout
 
 remote_head="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)" ||
   fail "origin/HEAD is not set; determine the default branch before restoration"
@@ -37,16 +42,42 @@ default_branch="${remote_head#origin/}"
 default_ref="refs/remotes/origin/$default_branch"
 local_ref="refs/heads/$default_branch"
 git show-ref --verify --quiet "$local_ref" || fail "local default branch $default_branch does not exist"
+tracking_head="$(git rev-parse --verify "$default_ref^{commit}")" || fail "origin/$default_branch is missing"
 remote_info="$(git ls-remote --symref origin HEAD)" || fail "cannot query remote default branch"
 remote_default="$(awk '$1 == "ref:" && $3 == "HEAD" { print $2 }' <<< "$remote_info")"
 [[ "$remote_default" == "refs/heads/$default_branch" ]] ||
   fail "remote default branch is unavailable or differs from origin/HEAD; review and update origin/HEAD"
-git fetch --no-tags origin "+refs/heads/$default_branch:$default_ref" || fail "cannot fetch origin/$default_branch"
-git merge-base --is-ancestor HEAD "$default_ref" ||
+remote_head_oid="$(awk '$2 == "HEAD" && $1 != "ref:" { print $1 }' <<< "$remote_info")"
+[[ "$remote_head_oid" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || fail "remote default branch has an invalid commit ID"
+git fetch --no-tags --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
+  fail "cannot fetch the advertised default-branch commit"
+remote_after_fetch="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
+[[ "$remote_after_fetch" == "$remote_info" ]] ||
+  fail "remote default branch changed during fetch; review and retry"
+git merge-base --is-ancestor "$tracking_head" "$remote_head_oid" ||
+  fail "remote default branch was rewritten; its existing tracking ref was preserved"
+git merge-base --is-ancestor HEAD "$remote_head_oid" ||
   fail "current HEAD is not an ancestor of origin/$default_branch; review committed work manually"
-git merge-base --is-ancestor "$local_ref" "$default_ref" ||
+git merge-base --is-ancestor "$local_ref" "$remote_head_oid" ||
   fail "local $default_branch has commits not in origin/$default_branch; review manually"
+local_head="$(git rev-parse --verify "$local_ref^{commit}")" || fail "cannot inspect local $default_branch"
 
-git switch "$default_branch" || fail "cannot switch to $default_branch"
-git merge --ff-only "$default_ref" || fail "cannot fast-forward $default_branch"
+for tree in "$local_ref" "$remote_head_oid"; do
+  tree_entries="$(git ls-tree -r --full-tree "$tree")" || fail "cannot inspect destination tree"
+  if grep -q '^160000 ' <<< "$tree_entries"; then
+    fail "submodules require manual review before restoration"
+  fi
+done
+
+check_checkout
+git update-ref "$default_ref" "$remote_head_oid" "$tracking_head" ||
+  fail "origin/$default_branch changed during restoration; review it manually"
+git switch --no-overwrite-ignore "$default_branch" || fail "cannot switch to $default_branch"
+check_checkout
+[[ "$(git rev-parse HEAD)" == "$local_head" ]] ||
+  fail "$default_branch changed during restoration; review it manually"
+git merge --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
+  fail "cannot fast-forward $default_branch"
+[[ "$(git rev-parse HEAD)" == "$remote_head_oid" ]] ||
+  fail "$default_branch changed during restoration; review the checkout manually"
 printf 'restored %s to origin/%s\n' "$default_branch" "$default_branch"
