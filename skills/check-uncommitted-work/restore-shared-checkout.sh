@@ -18,17 +18,27 @@ initial_ref="$(git symbolic-ref --quiet HEAD)" || fail "detached HEAD requires m
 initial_head="$(git rev-parse --verify HEAD)" || fail "cannot inspect current HEAD"
 
 check_checkout() {
-  local name path index_flags status empty_dirs submodules
+  local name path ref_status index_flags resolve_undo status empty_dirs submodules
   for name in ORIG_HEAD MERGE_HEAD MERGE_MSG MERGE_MODE MERGE_AUTOSTASH AUTO_MERGE \
     CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD rebase-apply rebase-merge sequencer \
     BISECT_LOG BISECT_START BISECT_NAMES BISECT_TERMS BISECT_EXPECTED_REV SQUASH_MSG; do
     path="$(git rev-parse --git-path "$name")" || fail "cannot inspect Git state $name"
     [[ ! -e "$path" && ! -L "$path" ]] || fail "Git state $name exists; preserve and review it before restoration"
   done
+  for name in ORIG_HEAD MERGE_HEAD AUTO_MERGE CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do
+    if git show-ref --verify --quiet "$name"; then
+      fail "Git state $name exists; preserve and review it before restoration"
+    else
+      ref_status=$?
+      [[ "$ref_status" -eq 1 ]] || fail "cannot inspect Git ref $name"
+    fi
+  done
   index_flags="$(git ls-files -v)" || fail "cannot inspect index flags"
   if grep -q '^[a-zS] ' <<< "$index_flags"; then
     fail "index flags can hide local changes; review assume-unchanged or skip-worktree paths"
   fi
+  resolve_undo="$(git ls-files --resolve-undo)" || fail "cannot inspect resolve-undo metadata"
+  [[ -z "$resolve_undo" ]] || fail "resolve-undo metadata requires manual review before restoration"
   status="$(git -c core.fsmonitor=false status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
     fail "cannot inspect checkout state"
   [[ -z "$status" ]] || fail "checkout contains local or ignored state; preserve and remove it from the checkout before restoration"

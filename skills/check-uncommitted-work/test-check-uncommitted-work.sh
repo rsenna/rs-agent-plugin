@@ -424,6 +424,55 @@ assert_contains "$out" "ORIG_HEAD"
 [[ "$(git -C "$guard_repo" rev-parse ORIG_HEAD)" == "$orig_head" ]] ||
   fail "restoration overwrote ORIG_HEAD"
 
+# Recovery refs can be stored in reftable without a loose .git/ORIG_HEAD file.
+table_repo="$TMP_ROOT/restore-reftable"
+if git init -q -b main --ref-format=reftable "$table_repo" 2>/dev/null; then
+  table_remote="$TMP_ROOT/restore-reftable-remote.git"
+  git init -q --bare -b main "$table_remote"
+  git -C "$table_repo" config user.name test
+  git -C "$table_repo" config user.email test@example.invalid
+  git -C "$table_repo" commit -q --allow-empty -m base
+  git -C "$table_repo" remote add origin "$table_remote"
+  git -C "$table_repo" push -q origin main
+  git -C "$table_repo" update-ref refs/remotes/origin/main HEAD
+  git -C "$table_repo" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+  git -C "$table_repo" switch -q -c old-task
+  git -C "$table_repo" update-ref ORIG_HEAD HEAD
+  [[ ! -e "$table_repo/.git/ORIG_HEAD" ]] || fail "reftable fixture has a loose ORIG_HEAD"
+  if out="$(cd "$table_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted reftable ORIG_HEAD"
+  fi
+  assert_contains "$out" "ORIG_HEAD"
+  git -C "$table_repo" rev-parse --verify ORIG_HEAD >/dev/null || fail "reftable ORIG_HEAD was lost"
+else
+  printf 'skip: Git does not support reftable fixtures\n' >&2
+fi
+
+# Resolved conflict metadata can exist in an otherwise clean index.
+init_restore_guard restore-resolve-undo
+git -C "$guard_repo" switch -qc conflict-side
+printf 'side\n' > "$guard_repo/base.txt"
+git -C "$guard_repo" commit -qam side
+git -C "$guard_repo" switch -q old-task
+printf 'local\n' > "$guard_repo/base.txt"
+git -C "$guard_repo" commit -qam local
+if git -C "$guard_repo" merge -q conflict-side >/dev/null 2>&1; then
+  fail "resolve-undo fixture did not conflict"
+fi
+printf 'resolved\n' > "$guard_repo/base.txt"
+git -C "$guard_repo" add base.txt
+git -C "$guard_repo" commit -qm resolved
+git -C "$guard_repo" update-ref -d ORIG_HEAD
+[[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "resolve-undo fixture is not clean"
+undo_before="$(git -C "$guard_repo" ls-files --resolve-undo)"
+[[ -n "$undo_before" ]] || fail "resolve-undo fixture has no conflict metadata"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted resolve-undo metadata"
+fi
+assert_contains "$out" "resolve-undo"
+[[ "$(git -C "$guard_repo" ls-files --resolve-undo)" == "$undo_before" ]] ||
+  fail "restoration lost resolve-undo metadata"
+
 # A clean porcelain status does not mean a merge has been completed.
 init_restore_guard restore-in-progress-merge
 git -C "$guard_repo" switch -qc pending-merge
