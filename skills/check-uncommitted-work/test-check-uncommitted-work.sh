@@ -235,6 +235,7 @@ out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --conf
 assert_contains "$out" "restored main"
 [[ "$(git -C "$repo" branch --show-current)" == main ]] || fail "did not switch to main"
 [[ "$(git -C "$repo" rev-parse HEAD)" == "$(git -C "$upstream" rev-parse HEAD)" ]] || fail "did not fast-forward"
+git -C "$repo" update-ref -d ORIG_HEAD
 
 # Local committed work that isn't an ancestor of the current remote stays untouched.
 git -C "$repo" switch -q -c unmerged
@@ -406,5 +407,47 @@ fi
 assert_contains "$out" "submodules require manual review"
 [[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] ||
   fail "branch changed before local-default submodule review"
+
+# Existing recovery refs may contain the only reference to earlier work.
+init_restore_guard restore-orig-head
+printf 'upstream\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+git -C "$guard_upstream" push -q origin main
+git -C "$guard_repo" fetch -q origin main
+orig_head="$(git -C "$guard_repo" rev-parse origin/main)"
+git -C "$guard_repo" update-ref ORIG_HEAD "$orig_head"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted an existing ORIG_HEAD"
+fi
+assert_contains "$out" "ORIG_HEAD"
+[[ "$(git -C "$guard_repo" rev-parse ORIG_HEAD)" == "$orig_head" ]] ||
+  fail "restoration overwrote ORIG_HEAD"
+
+# A clean porcelain status does not mean a merge has been completed.
+init_restore_guard restore-in-progress-merge
+git -C "$guard_repo" switch -qc pending-merge
+git -C "$guard_repo" commit -q --allow-empty -m pending
+git -C "$guard_repo" switch -q old-task
+git -C "$guard_repo" merge -q --no-ff --no-commit pending-merge
+git -C "$guard_repo" update-ref -d ORIG_HEAD
+[[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "merge fixture is not clean"
+merge_head="$(cat "$guard_repo/.git/MERGE_HEAD")"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted an in-progress merge"
+fi
+assert_contains "$out" "MERGE_HEAD"
+[[ "$(cat "$guard_repo/.git/MERGE_HEAD")" == "$merge_head" ]] ||
+  fail "restoration lost in-progress merge state"
+
+for state in rebase-merge sequencer; do
+  init_restore_guard "restore-in-progress-$state"
+  mkdir "$guard_repo/.git/$state"
+  if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted in-progress $state"
+  fi
+  assert_contains "$out" "$state"
+  [[ -d "$guard_repo/.git/$state" ]] || fail "restoration lost in-progress $state"
+done
 
 printf 'ok\n'

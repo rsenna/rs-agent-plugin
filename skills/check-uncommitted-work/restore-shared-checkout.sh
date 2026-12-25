@@ -18,7 +18,13 @@ initial_ref="$(git symbolic-ref --quiet HEAD)" || fail "detached HEAD requires m
 initial_head="$(git rev-parse --verify HEAD)" || fail "cannot inspect current HEAD"
 
 check_checkout() {
-  local index_flags status empty_dirs submodules
+  local name path index_flags status empty_dirs submodules
+  for name in ORIG_HEAD MERGE_HEAD MERGE_MSG MERGE_MODE MERGE_AUTOSTASH AUTO_MERGE \
+    CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD rebase-apply rebase-merge sequencer \
+    BISECT_LOG BISECT_START BISECT_NAMES BISECT_TERMS BISECT_EXPECTED_REV SQUASH_MSG; do
+    path="$(git rev-parse --git-path "$name")" || fail "cannot inspect Git state $name"
+    [[ ! -e "$path" && ! -L "$path" ]] || fail "Git state $name exists; preserve and review it before restoration"
+  done
   index_flags="$(git ls-files -v)" || fail "cannot inspect index flags"
   if grep -q '^[a-zS] ' <<< "$index_flags"; then
     fail "index flags can hide local changes; review assume-unchanged or skip-worktree paths"
