@@ -1,17 +1,17 @@
-# Graph Report - rs-agent-plugin  (2026-12-13)
+# Graph Report - rs-agent-plugin  (2026-12-25)
 
 ## Corpus Check
-- 53 files · ~42,803 words
+- 55 files · ~43,541 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 11 file(s) not represented in the graph (top: (none) 5, .fish 3, .dir 2)
+- Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 448 nodes · 537 edges · 48 communities (27 shown, 21 thin omitted)
+- 455 nodes · 545 edges · 50 communities (29 shown, 21 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `47d52623`
+- Built from commit: `f115359e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,14 +21,14 @@
 - Obsidian Bases Skill
 - Shared Hindsight memory
 - project.yml
-- Functions Reference
+- clawhub.obsidian-bases/skill-card.md
 - opencode
 - pr.sh
 - repo-standard.sh
 - Starter content for `scaffold`
 - issue.sh
 - OPNsense API — lessons learned
-- Decision
+- Cross-repo documentation/folder standard
 - Pull Request Process
 - PatchMon API - lessons learned
 - check-uncommitted-work.sh
@@ -54,19 +54,22 @@
 - Issue #9 — repo-standard-design: make repos agent-agnostic by default (Claude, Copilot, others)
 - opn-api.sh
 - patchmon-api.sh
+- package.json
 - Issue #44 — Racket development skills and opt-in preference
+- rs-agent-plugin-tools
+- rs-agent-plugin
 
 ## God Nodes (most connected - your core abstractions)
 1. `pr.sh script` - 14 edges
-2. `Obsidian Bases Skill` - 14 edges
-3. `Functions Reference` - 13 edges
-4. `OPNsense API — lessons learned` - 13 edges
-5. `issue.sh script` - 12 edges
-6. `log()` - 12 edges
-7. `Obsidian CLI` - 12 edges
-8. `create_required_path()` - 11 edges
-9. `die()` - 10 edges
-10. `repo-standard.sh script` - 10 edges
+2. `issue.sh script` - 12 edges
+3. `log()` - 12 edges
+4. `create_required_path()` - 11 edges
+5. `die()` - 10 edges
+6. `repo-standard.sh script` - 10 edges
+7. `die()` - 9 edges
+8. `cmd_open()` - 8 edges
+9. `run_audit()` - 8 edges
+10. `write_file_if_missing()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -74,7 +77,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (48 total, 21 thin omitted)
+## Communities (50 total, 21 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
@@ -82,23 +85,23 @@ Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette
 
 ### Community 1 - "Agent Operations Guide"
 Cohesion: 0.06
-Nodes (29): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, One-time setup: graphify merge driver, Quality Gate, Repo Notes (+21 more)
+Nodes (29): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+21 more)
 
 ### Community 2 - "Obsidian Bases Skill"
-Cohesion: 0.07
-Nodes (30): Cards View, Common Formula Errors, Complete Examples, Daily Notes Index, Date Arithmetic, Default Summary Formulas, Duration Type, Embedding Bases (+22 more)
+Cohesion: 0.04
+Nodes (43): Any Type Functions, Date Arithmetic, Date Functions & Fields, Duration Type, File Functions, Functions Reference, Global Functions, Link Functions (+35 more)
 
 ### Community 3 - "Shared Hindsight memory"
-Cohesion: 0.07
-Nodes (26): Consequences, Context, Decision, Shared memory across agent sessions, Status, Alternate install: vercel-labs/skills, Design decisions, Development Remarks (+18 more)
+Cohesion: 0.13
+Nodes (13): Consequences, Context, Decision, Shared memory across agent sessions, Status, 1. Check the destination before each invocation, 2. Bank and tag schema, 3. Three kinds of content (+5 more)
 
 ### Community 4 - "project.yml"
 Cohesion: 0.08
 Nodes (25): activation_command, activation_command_timeout, added_modes, agent_interface, default_modes, encoding, excluded_apis, excluded_tools (+17 more)
 
-### Community 5 - "Functions Reference"
-Cohesion: 0.08
-Nodes (23): Any Type Functions, Date Arithmetic, Date Functions & Fields, Duration Type, File Functions, Functions Reference, Global Functions, Link Functions (+15 more)
+### Community 5 - "clawhub.obsidian-bases/skill-card.md"
+Cohesion: 0.18
+Nodes (10): Deployment Geography for Use: <br>, Description: <br>, Ethical Considerations: <br>, Known Risks and Mitigations: <br>, License/Terms of Use: <br>, Publisher: <br>, Reference(s): <br>, Skill Output: <br> (+2 more)
 
 ### Community 6 - "opencode"
 Cohesion: 0.08
@@ -124,9 +127,9 @@ Nodes (17): assert_issue_number(), cmd_close(), cmd_comment(), cmd_create(), cmd
 Cohesion: 0.14
 Nodes (13): Config backups are cheap insurance, Contents, Endpoint shape and discovery, Finding the API in the first place, OPNsense API — lessons learned, Reading and writing multi-select fields, Save vs. apply, Settings with no API at all (+5 more)
 
-### Community 12 - "Decision"
-Cohesion: 0.22
-Nodes (9): Context, Decision, graphify-out merge conflicts: a regenerate-not-merge driver, Known limitation: driver registration is local, not shippable, Out of scope, Rollout in this repo, Safety: never produce a worse outcome than before, Why a driver, not `-X ours`/`-X theirs` (+1 more)
+### Community 12 - "Cross-repo documentation/folder standard"
+Cohesion: 0.20
+Nodes (10): 1. `repo.toml` gets a `stage` field, 2. Each stage maps to a doc/folder tier, 3. Enforcement: on-demand `repo-standard` skill, Cross-repo documentation/folder standard, Decision, Guardrails for agent-agnostic scaffolding (binding canonical rule), Non-goals, Open follow-ups (not blocking this spec) (+2 more)
 
 ### Community 13 - "Pull Request Process"
 Cohesion: 0.18
@@ -184,25 +187,33 @@ Nodes (4): DIRTY, NEEDS_DECISION, SAFE, audit.sh script
 Cohesion: 0.40
 Nodes (4): Before wiring up anything automated, Getting access, PatchMon administration via REST API, The core model
 
+### Community 38 - "package.json"
+Cohesion: 0.33
+Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
+
+### Community 49 - "rs-agent-plugin"
+Cohesion: 0.17
+Nodes (12): Design decisions, Development Remarks, Files, Graphify, Guardrails these skills share, Install, Merge conflicts on `graph.json`/`GRAPH_REPORT.md`, PR-related Skills (+4 more)
+
 ## Knowledge Gaps
-- **3 isolated node(s):** `SAFE`, `NEEDS_DECISION`, `DIRTY`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 277 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 281 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **21 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `repo-standard` connect `Starter content for `scaffold`` to `Agent Operations Guide`?**
-  _High betweenness centrality (0.016) - this node is a cross-community bridge._
-- **What connects `SAFE`, `NEEDS_DECISION`, `DIRTY` to the rest of the system?**
-  _3 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **What connects `DIRTY`, `NEEDS_DECISION`, `SAFE` to the rest of the system?**
+  _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
-- **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06050420168067227 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
 - **Should `Shared Hindsight memory` be split into smaller, more focused modules?**
-  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `project.yml` be split into smaller, more focused modules?**
+  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._

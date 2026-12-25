@@ -105,7 +105,7 @@ issue_has_label() {
   local labels
   labels="$(gh issue view "$n" --json labels --jq '.labels[].name')" ||
     die "failed to read labels for issue #$n"
-  printf '%s\n' "$labels" | grep -Fxq "$label"
+  grep -Fxq "$label" <<<"$labels"
 }
 
 git_common_dir() {
@@ -117,7 +117,7 @@ is_valid_issue_tasks_file() {
   local n="${1:?issue number required}"
   local p="${2:?path required}"
   # Limit explicit deletions to this issue's own mapping file under tasks/.
-  printf '%s\n' "$p" | grep -Eq "^(\./)?tasks/issue-${n}-[a-z0-9._-]+\\.md$"
+  grep -Eq "^(\./)?tasks/issue-${n}-[a-z0-9._-]+\\.md$" <<<"$p"
 }
 
 find_issue_mapping_files() {
@@ -128,7 +128,7 @@ find_issue_mapping_files() {
 
 assert_issue_number() {
   local n="${1:?issue number required}"
-  printf '%s\n' "$n" | grep -Eq '^[0-9]+$' || die "issue number must be numeric (got: $n)"
+  grep -Eq '^[0-9]+$' <<<"$n" || die "issue number must be numeric (got: $n)"
 }
 
 cmd_comment() {
@@ -155,7 +155,7 @@ cmd_comment() {
     local last_body
     last_body="$(gh issue view "$n" --json comments --jq ".comments | map(select(.author.login==\"$bot_name\")) | last.body // \"\"")" ||
       die "failed to inspect prior comments for issue #$n"
-    if [ -n "$last_body" ] && printf '%s\n' "$last_body" | grep -Fq "$marker"; then
+    if [ -n "$last_body" ] && grep -Fq "$marker" <<<"$last_body"; then
       if [ "$append_marker" = "1" ]; then
         { cat "$f"; printf '\n\n%s\n' "$marker"; } | gh issue comment "$n" --edit-last --body-file -
       else
