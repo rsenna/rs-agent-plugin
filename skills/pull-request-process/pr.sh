@@ -243,11 +243,11 @@ parent_issue_labels_reason() {
   local labels
   labels="$(gh issue view "$issue_n" --json labels --jq '.labels[].name')" ||
     { printf 'failed to read labels for Parent Issue #%s' "$issue_n"; return 1; }
-  if ! printf '%s\n' "$labels" | grep -Fxq "$MAPPED_LABEL"; then
+  if ! grep -Fxq "$MAPPED_LABEL" <<<"$labels"; then
     printf "Parent Issue #%s is missing '%s' label" "$issue_n" "$MAPPED_LABEL"
     return 1
   fi
-  if printf '%s\n' "$labels" | grep -Fxq "$MUST_REMAP_LABEL"; then
+  if grep -Fxq "$MUST_REMAP_LABEL" <<<"$labels"; then
     printf "Parent Issue #%s is flagged '%s' — remap it before opening this PR" "$issue_n" "$MUST_REMAP_LABEL"
     return 1
   fi
