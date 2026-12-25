@@ -8,7 +8,7 @@ resolution-markers = [
 
 [[package]]
 name = "graphifyy"
-version = "0.9.132"
+version = "0.9.133"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "networkx", version = "3.6.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -44,9 +44,9 @@ dependencies = [
     { name = "tree-sitter-verilog" },
     { name = "tree-sitter-zig" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5d/ff/076d6e406b819b652885c517cbb6ab386cbf71ac926d7f19e09a741cfde1/graphifyy-0.9.132.tar.gz", hash = "sha256:1304573a47b6e46387098bb136cb23436d7a437beb57c09d9862b97e046dd45f", size = 4119027, upload-time = "2026-12-20T21:14:25.443Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/64/37/3373996ed5a4ca1771bf893c5bd24fce81522663df2a6d47d215148f7097/graphifyy-0.9.133.tar.gz", hash = "sha256:b6d7c3091bcf2a591ab8e66f58972a17c538db0171af3a62124ab1cd5fbe9fdd", size = 4164618, upload-time = "2026-12-23T23:33:52.434Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/83/abda584e9b6b77140ab3166bf8e435f2d2112205ff3962542470ee64937c/graphifyy-0.9.132-py3-none-any.whl", hash = "sha256:118465ee4112d4565f29d615279d7f500b53bf1b0a8f3fcea2d8dd9680bf6a18", size = 2279061, upload-time = "2026-12-20T21:14:23.401Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/d5/85f65599d3631f459e1ebd9b933aa3d80eb585f8bea33f7e8c7360cd8998/graphifyy-0.9.133-py3-none-any.whl", hash = "sha256:ad28346253898d79d75c36bd7a9ec8090482e5a01dc3683bcc3076f43a20b662", size = 2294109, upload-time = "2026-12-23T23:33:49.985Z" },
 ]
 
 [[package]]

@@ -21,7 +21,9 @@ root = pathlib.Path.cwd()
 default_root = pathlib.Path.home() / ".agents" / "skills"
 install_root = pathlib.Path(os.environ.get("AGENT_SKILLS_ROOT") or default_root)
 install_root.mkdir(parents=True, exist_ok=True)
-for skill_md in sorted((root / "skills").glob("*/SKILL.md")):
+# this repo's skills, plus any upstream ones synced per "Shared skill dependencies"
+sources = [root / "skills", root / ".agents" / "skills"]
+for skill_md in (md for src in sources for md in sorted(src.glob("*/SKILL.md"))):
     skill_dir = skill_md.parent
     target = install_root / skill_dir.name
     if target.exists() or target.is_symlink():
@@ -31,8 +33,8 @@ for skill_md in sorted((root / "skills").glob("*/SKILL.md")):
 PY
 ```
 
-Override `AGENT_SKILLS_ROOT` if your agent looks elsewhere. Existing skills are
-never replaced; inspect any skipped path before changing it. The scan includes
+Override `AGENT_SKILLS_ROOT` if your agent looks elsewhere. This recipe
+never replaces existing skills; inspect any skipped path before changing it. The scan includes
 `hindsight-homelab`. Restart the agent to refresh its skill catalog.
 
 ### Alternate install: vercel-labs/skills
@@ -51,7 +53,7 @@ and symlinks it into each other target agent's own skills folder (e.g.
 `~/.claude/skills/<name>` → `~/.agents/skills/<name>`) — no duplication, and the
 `~/.agents/skills` root matches the python recipe above's own default. Note
 `<name>` there is each `SKILL.md`'s **frontmatter** `name:`, not its directory
-name — identical to the directory name except for `clawhub.obsidian-cli` and
+name — identical to the directory name, except that `clawhub.obsidian-cli` and
 `clawhub.obsidian-bases` install under `obsidian-official-cli` and
 `obsidian-bases` respectively via `bunx`/`npx skills` (their frontmatter
 names), vs. their directory names via the python recipe above. Either way
@@ -75,21 +77,20 @@ mise exec -- ./node_modules/.bin/skills sync --frozen-lockfile -y
 
 The last command installs the pinned upstream skills into this project's agent
 directories; select agents with `-a <agent>` if auto-detection is not suitable.
-To use them across projects, install them globally instead, selecting your
-agents when prompted (or passing `-a <agent>`):
+To use them across projects, run it in the clone you keep (links into a
+temporary worktree break when it is removed), then rerun the Python recipe
+above: it also links the skills synced into `.agents/skills/`, and still skips
+anything already installed. For an agent with its own skills folder, rerun it
+with that root too, e.g. `AGENT_SKILLS_ROOT="$HOME/.claude/skills"`.
 
-```bash
-mise exec -- ./node_modules/.bin/skills add obra/superpowers@522986dabe61efd8bee711a6ffe30df679cf6195 \
-  --skill requesting-code-review -g
-mise exec -- ./node_modules/.bin/skills add addyosmani/agent-skills@702dac3bb2282d8c88c003acb15070e21331cd08 \
-  --skill context-engineering --skill incremental-implementation --skill test-driven-development \
-  --skill spec-driven-development --skill planning-and-task-breakdown --skill git-workflow-and-versioning -g
-```
+Avoid `skills add ... -g` for these: it replaces an existing skill of the same
+name, without prompting when it detects that an agent is running it.
 
 These are upstream-maintained skills; review their contents and security
 assessments before use. `context-engineering` is included because
-`spec-driven-development` references it. Update the revisions here and in
-`package.json` together, then refresh `skills-lock.json` with `skills sync`.
+`spec-driven-development` references it. To update, change the revisions in
+`package.json`, then refresh `skills-lock.json` with
+`mise exec -- ./node_modules/.bin/skills sync -y`.
 An agent may need a restart before newly installed skills appear.
 
 ## PR-related Skills

@@ -30,7 +30,7 @@ DRIVER="$SKILLS_ROOT/repo-standard/graphify-merge-driver.sh"
 git config merge.graphify.driver "'$DRIVER' %O %A %B %P"
 ```
 
-The driver is best-effort, not a substitute for the gate: always rerun the locked Graphify update after any merge, same as step 3 above.
+The driver is best-effort, not a substitute for the gate: always rerun the locked Graphify update after any merge, same as step 3 above. It calls whichever `graphify` is on `PATH`; run the merge as `mise exec -- uv run --locked git merge ...` to give it the locked version.
 
 ## Identity & Secrets
 `pr.sh` fetches the agent's git/gh identity fresh from Doppler on every invocation (`doppler secrets get GHUB_AGENT_PATC`/`GHUB_AGENT_USERNAME`/`GHUB_AGENT_EMAIL`, project/config from `PR_BOT_DOPPLER_PROJECT`/`PR_BOT_DOPPLER_CONFIG`, both required in the private environment) — never the ambient `gh auth`/git identity. Authenticate the `doppler` CLI in your environment (e.g. `doppler login`, or a configured service token) so those secrets are reachable; `pr.sh` dies loudly rather than falling back if they aren't.
@@ -47,7 +47,7 @@ The driver is best-effort, not a substitute for the gate: always rerun the locke
 
 ## Repo Notes
 - No manifest for repository-owned skills: README's install recipe scans `skills/*/SKILL.md` directly (default root `$HOME/.agents/skills`, override via `AGENT_SKILLS_ROOT`) rather than reading a separately-maintained list. A skill only needs a `SKILL.md` in `skills/<name>/` to be picked up.
-- Upstream skill dependencies are declared and pinned in `package.json` and `skills-lock.json`; their global install commands are documented in README.
+- Upstream skill dependencies are declared and pinned in `package.json` and `skills-lock.json`; README documents how to install them.
 - Also installable via [vercel-labs/skills](https://github.com/vercel-labs/skills) (`bunx skills add rsenna/rs-agent-plugin ...`, or `npx skills` without Bun) — verified against the real repo: it discovers all skills correctly, and a global install already de-duplicates via symlinks back to `~/.agents/skills` (project-local installs root at `./.agents/skills` instead). Each `SKILL.md` resolves its own plumbing scripts relative to wherever it was actually loaded from, rather than hardcoding an install root, so both installers (and any other that follows the same `skills/<name>/SKILL.md` layout) work without edits.
 
 ## Documentation Expectations
