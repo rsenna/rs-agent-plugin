@@ -1,0 +1,35 @@
+.gitignore
+  s_ef30c274620bc7::t_8d59a3a0d9a368 8-18
+AGENTS.md
+  s_ef30c274620bc7::t_f5de7406908fa4 33,50
+README.md
+  s_ef30c274620bc7::t_2081277903a283 24-26,36-37,56,80-84,86-87,91-93
+graphify-out/GRAPH_REPORT.md
+  s_ef30c274620bc7::t_70183379e1f48d 1,4,14,194,203
+graphify-out/graph.json
+  s_ef30c274620bc7::t_7ed1949a5c4c1c 1
+mise.toml
+  s_ef30c274620bc7::t_9673b02931f5b4 2
+skills/map-issue-to-tasks/issue.sh
+  s_ef30c274620bc7::t_7c97873073e00e 108,120,131,158
+skills/pull-request-process/pr.sh
+  s_ef30c274620bc7::t_54a47b38917d3f 246,250
+uv.lock
+  s_ef30c274620bc7::t_3cef126ba77a42 11,47,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3d1e9db0b6758fa80c6c37c2f9f0c397c717368f",
+  "prompts": {},
+  "sessions": {
+    "s_ef30c274620bc7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "d56c8759-3254-4619-b3f6-5f10db09e3b8",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
