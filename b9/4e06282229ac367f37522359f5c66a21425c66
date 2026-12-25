@@ -1,0 +1,30 @@
+skills/check-uncommitted-work/restore-shared-checkout.sh
+  s_2feeecc7c8b787::t_1c4c92ffed1c07 9-10,17-18,74-75,80,84
+skills/check-uncommitted-work/SKILL.md
+  s_2feeecc7c8b787::t_1c4c92ffed1c07 37-39,42
+skills/check-uncommitted-work/test-check-uncommitted-work.sh
+  s_2feeecc7c8b787::t_d19f4364ee7a11 181-185
+  s_2feeecc7c8b787::t_477443588a50ea 288-296,314,321-337,374
+  s_2feeecc7c8b787::t_e4eebac10f58e9 338
+  s_2feeecc7c8b787::t_7d6fd152138f92 188,196,204,213,220,234,244,253,350,386,403
+graphify-out/graph.json
+  s_2feeecc7c8b787::t_317a70aadd4933 1
+graphify-out/GRAPH_REPORT.md
+  s_2feeecc7c8b787::t_1624322b1f6764 4,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b94e06282229ac367f37522359f5c66a21425c66",
+  "prompts": {},
+  "sessions": {
+    "s_2feeecc7c8b787": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "ec82d89a-9970-4dac-98d3-361c6c80bc87",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
