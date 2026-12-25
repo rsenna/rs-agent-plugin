@@ -271,6 +271,39 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# Git status can hide nested Git metadata inside an otherwise tracked directory.
+for kind in directory file; do
+  init_restore_guard "restore-nested-git-$kind"
+  mkdir "$guard_upstream/nested"
+  printf 'tracked\n' > "$guard_upstream/nested/tracked"
+  git -C "$guard_upstream" add nested/tracked
+  git -C "$guard_upstream" commit -qm 'add nested directory'
+  git -C "$guard_upstream" push -q origin main
+  git -C "$guard_repo" fetch -q origin main
+  git -C "$guard_repo" merge -q --ff-only origin/main
+  git -C "$guard_repo" update-ref -d ORIG_HEAD
+  git -C "$guard_upstream" rm -q nested/tracked
+  printf 'replacement\n' > "$guard_upstream/nested"
+  git -C "$guard_upstream" add nested
+  git -C "$guard_upstream" commit -qm 'replace nested directory'
+  git -C "$guard_upstream" push -q origin main
+  if [[ "$kind" == directory ]]; then
+    mkdir "$guard_repo/nested/.git"
+    printf 'preserve\n' > "$guard_repo/nested/.git/config"
+    marker="$guard_repo/nested/.git/config"
+  else
+    printf 'gitdir: elsewhere\n' > "$guard_repo/nested/.git"
+    marker="$guard_repo/nested/.git"
+  fi
+  [[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "nested Git fixture is not clean"
+  if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted nested .git $kind"
+  fi
+  assert_contains "$out" "nested Git metadata"
+  [[ -f "$marker" ]] || fail "restoration lost nested .git $kind"
+  [[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with nested Git metadata"
+done
+
 # Files created after the audit must not be overwritten by either checkout step.
 wrapper_dir="$TMP_ROOT/git-wrapper"
 mkdir -p "$wrapper_dir"
