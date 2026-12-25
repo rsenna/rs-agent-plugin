@@ -1,0 +1,29 @@
+skills/check-uncommitted-work/SKILL.md
+  s_2feeecc7c8b787::t_8c249f6ab03361 44
+skills/check-uncommitted-work/test-check-uncommitted-work.sh
+  s_2feeecc7c8b787::t_f0f0adf2a45beb 443-452
+  s_2feeecc7c8b787::t_8c249f6ab03361 238
+  s_2feeecc7c8b787::t_3b5c3acd777d30 411-442
+skills/check-uncommitted-work/restore-shared-checkout.sh
+  s_2feeecc7c8b787::t_8c249f6ab03361 21-27
+graphify-out/graph.json
+  s_2feeecc7c8b787::t_b5c83d5db7f387 1
+graphify-out/GRAPH_REPORT.md
+  s_2feeecc7c8b787::t_a20d9ecfd001e3 4,14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1f15fc0055875863022d504277e0f7558118cff8",
+  "prompts": {},
+  "sessions": {
+    "s_2feeecc7c8b787": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "ec82d89a-9970-4dac-98d3-361c6c80bc87",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
