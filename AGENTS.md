@@ -12,10 +12,35 @@ Run these before every push:
 
    ```bash
    mise exec -- ./node_modules/.bin/skills sync --frozen-lockfile --dry-run --no-gitignore -a github-copilot -y
-   mise exec -- ./node_modules/.bin/skills list --json | python3 -c 'import json,sys; status={s["name"]:s["status"] for s in json.load(sys.stdin)}; expected=json.load(open("skills-lock.json"))["skills"]; bad=[name for name in expected if status.get(name)!="tracked"]; sys.exit("Skill integrity check failed: "+", ".join(bad)) if bad else print("All locked skills match their installed content.")'
+   mise exec -- python - <<'PY'
+   import json, subprocess, sys
+
+   with open("package.json") as f:
+       sources = json.load(f)["skills"]
+   with open("skills-lock.json") as f:
+       locked = json.load(f)["skills"]
+   declared = {}
+   for source in sources:
+       for name in source["skills"]:
+           if name in declared:
+               sys.exit(f"Duplicate skill declaration: {name}")
+           declared[name] = (source["source"], source["ref"])
+   if declared.keys() != locked.keys():
+       sys.exit("Skill declarations and lock entries differ")
+   for name, (source, ref) in declared.items():
+       entry = locked[name]
+       if (entry.get("source"), entry.get("ref"), entry.get("commit")) != (source, ref, ref) or not entry.get("computedHash"):
+           sys.exit(f"Invalid lock entry: {name}")
+   result = subprocess.check_output(["./node_modules/.bin/skills", "list", "--json"], text=True)
+   status = {skill["name"]: skill["status"] for skill in json.loads(result)}
+   bad = [name for name in declared if status.get(name) != "tracked"]
+   if bad:
+       sys.exit("Skill integrity check failed: " + ", ".join(bad))
+   print("All declared skills match their locks and installed content.")
+   PY
    ```
 
-   The integrity check requires the upstream skills to be installed first; see Installation below.
+   The integrity check requires installed upstream skills and full commit SHAs in each manifest `ref`; see Installation below.
 3. `mise exec -- uv run --locked graphify update .` — refresh the committed graph artifacts (`graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`) using the `graphifyy` version locked in `uv.lock`.
    - If doc-only changes skipped topology updates, the tool reports that it left the outputs untouched; commit the log-friendly message alongside source edits.
    - **Check `graphify-out/GRAPH_REPORT.md`'s title line (`head -1`).** `graphify` names it after the real (symlink-resolved) working-directory basename, which under this repo's worktree-per-branch workflow (see "Worktrees, not the shared checkout" in the `pull-request-process` skill) is always the branch/worktree directory name, never `rs-agent-plugin`. If it's wrong, hand-correct just that one line to `# Graph Report - rs-agent-plugin  (<date graphify printed>)` before committing — always fix it, every time it's touched; don't leave it wrong and tell reviewers it's a known limitation (that produced an inconsistent "won't fix on one PR, hand-fixed on the next" result in practice — see PR #34 vs #35).
@@ -64,6 +89,11 @@ Clone the repository into a persistent location and install
 [mise](https://mise.jdx.dev/), then install the pinned tools and sync upstream
 skills:
 
+**Warning:** `skills sync` can replace existing project-local skills in
+`.agents/skills` or selected agent directories without prompting. Inspect and
+back up any matching skills before syncing; continue only if replacement is
+acceptable.
+
 ```bash
 mise install node python uv
 mise exec -- npm ci --ignore-scripts
@@ -79,7 +109,7 @@ To install this repo's skills and synced upstream skills globally, run this from
 the persistent clone, not a temporary worktree:
 
 ```bash
-python3 - <<'PY'
+mise exec -- python - <<'PY'
 import os, pathlib
 root = pathlib.Path.cwd()
 default_root = pathlib.Path.home() / ".agents" / "skills"
