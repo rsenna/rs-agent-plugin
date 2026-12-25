@@ -1,0 +1,48 @@
+graphify-out/GRAPH_REPORT.md
+  s_2feeecc7c8b787::t_db80647df4ffe5 1
+  s_2feeecc7c8b787::t_c5849bbb910d22 4,6,9,14,57,60-61,65-73,81,89,96-97,195-202,204-205,213-214,220,224
+.gitignore
+  s_2feeecc7c8b787::t_025a9af031ec23 4-15
+.python-version
+  s_2feeecc7c8b787::t_ddb59176a019bb 1
+AGENTS.md
+  s_2feeecc7c8b787::t_8cd9bc9f2e0ea8 10-51,73,82,89-90,93-173
+README.md
+  s_2feeecc7c8b787::t_13b907082535de 12-15,56-57,61
+graphify-out/graph.json
+  s_2feeecc7c8b787::t_e66843baf58ce9 1
+mise.toml
+  s_2feeecc7c8b787::t_9e59749d51b2e4 1-4
+package-lock.json
+  s_2feeecc7c8b787::t_1b2716aa0a6992 5-64
+package.json
+  s_2feeecc7c8b787::t_ec989520a787d0 1-26
+pyproject.toml
+  s_2feeecc7c8b787::t_52dd6a29dd8c85 1-7
+skills-lock.json
+  s_2feeecc7c8b787::t_7879183c06a5e6 1-68
+skills/map-issue-to-tasks/issue.sh
+  s_2feeecc7c8b787::t_2f11bfba5a68a6 108,120,131,158
+skills/pull-request-process/SKILL.md
+  s_2feeecc7c8b787::t_51415aa78dab77 139-142
+skills/pull-request-process/pr.sh
+  s_2feeecc7c8b787::t_31135e15d7663f 246,250
+uv.lock
+  s_2feeecc7c8b787::t_e1aa1b823f1de5 1-791
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6ff80ecac020cb8905b3e0e858a54fff2f975c4b",
+  "prompts": {},
+  "sessions": {
+    "s_2feeecc7c8b787": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "ec82d89a-9970-4dac-98d3-361c6c80bc87",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
