@@ -45,8 +45,13 @@ the same way (`skills/<name>/SKILL.md` with `name`/`description` frontmatter)
 and installs across dozens of agents:
 
 ```bash
-bunx skills add rsenna/rs-agent-plugin --all -a claude-code -a opencode -g
+bunx skills add rsenna/rs-agent-plugin --skill '*' -a claude-code -a opencode -g
 ```
+
+**This replaces any installed skill of the same name**, without prompting when
+it detects that an agent is running it. Check `bunx skills list -g` first, or use
+the Python recipe above, which never overwrites. (Avoid `--all`: it targets every
+supported agent, whatever `-a` says.)
 
 A global install (`-g`) lands the "universal" copy at `~/.agents/skills/<name>/`
 and symlinks it into each other target agent's own skills folder (e.g.
@@ -91,7 +96,8 @@ assessments before use. `context-engineering` is included because
 `spec-driven-development` references it. To update, change the revisions in
 `package.json`, then refresh `skills-lock.json` with
 `mise exec -- ./node_modules/.bin/skills sync -y`.
-An agent may need a restart before newly installed skills appear.
+Don't edit synced skills in place, including through global links: updates
+replace them. An agent may need a restart before newly installed skills appear.
 
 ## PR-related Skills
 
