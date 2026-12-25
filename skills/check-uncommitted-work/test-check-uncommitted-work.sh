@@ -444,6 +444,14 @@ if git init -q -b main --ref-format=reftable "$table_repo" 2>/dev/null; then
   fi
   assert_contains "$out" "ORIG_HEAD"
   git -C "$table_repo" rev-parse --verify ORIG_HEAD >/dev/null || fail "reftable ORIG_HEAD was lost"
+  git -C "$table_repo" update-ref -d ORIG_HEAD
+  git -C "$table_repo" update-ref MERGE_AUTOSTASH HEAD
+  [[ ! -e "$table_repo/.git/MERGE_AUTOSTASH" ]] || fail "reftable fixture has a loose MERGE_AUTOSTASH"
+  if out="$(cd "$table_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted reftable MERGE_AUTOSTASH"
+  fi
+  assert_contains "$out" "MERGE_AUTOSTASH"
+  git -C "$table_repo" rev-parse --verify MERGE_AUTOSTASH >/dev/null || fail "reftable MERGE_AUTOSTASH was lost"
 else
   printf 'skip: Git does not support reftable fixtures\n' >&2
 fi

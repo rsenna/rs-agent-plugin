@@ -25,7 +25,7 @@ check_checkout() {
     path="$(git rev-parse --git-path "$name")" || fail "cannot inspect Git state $name"
     [[ ! -e "$path" && ! -L "$path" ]] || fail "Git state $name exists; preserve and review it before restoration"
   done
-  for name in ORIG_HEAD MERGE_HEAD AUTO_MERGE CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do
+  for name in ORIG_HEAD MERGE_HEAD MERGE_AUTOSTASH AUTO_MERGE CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do
     if git show-ref --verify --quiet "$name"; then
       fail "Git state $name exists; preserve and review it before restoration"
     else
