@@ -14,6 +14,7 @@ Run these before every push:
    mise exec -- ./node_modules/.bin/skills sync --frozen-lockfile --dry-run --no-gitignore -a github-copilot -y
    mise exec -- python - <<'PY'
    import json, subprocess, sys
+   from pathlib import Path
 
    with open("package.json") as f:
        sources = json.load(f)["skills"]
@@ -32,8 +33,14 @@ Run these before every push:
        if (entry.get("source"), entry.get("ref"), entry.get("commit")) != (source, ref, ref) or not entry.get("computedHash"):
            sys.exit(f"Invalid lock entry: {name}")
    result = subprocess.check_output(["./node_modules/.bin/skills", "list", "--json"], text=True)
-   status = {skill["name"]: skill["status"] for skill in json.loads(result)}
-   bad = [name for name in declared if status.get(name) != "tracked"]
+   installed = {skill["name"]: skill for skill in json.loads(result)}
+   bad = []
+   for name in declared:
+       skill = installed.get(name, {})
+       canonical = Path(".agents/skills") / name
+       if (skill.get("status") != "tracked" or not (canonical / "SKILL.md").is_file()
+               or Path(skill.get("path", "")).resolve() != canonical.resolve()):
+           bad.append(name)
    if bad:
        sys.exit("Skill integrity check failed: " + ", ".join(bad))
    print("All declared skills match their locks and installed content.")
