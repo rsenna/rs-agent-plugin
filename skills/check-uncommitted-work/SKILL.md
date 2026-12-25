@@ -34,9 +34,11 @@ Report each path and its evidence as **real work**, **tool noise**, or **ambiguo
 
 ## Restore the shared checkout
 
-Offer restoration only after the user has verified that recoverable changes and committed branch work are safely preserved, and separately confirms switching and fast-forwarding the shared checkout. The confirmation flags below represent those two explicit user decisions; an agent must not supply them merely because an audit ran. With approval, from the shared checkout:
+Offer restoration only after the user has verified that recoverable changes and committed branch work are safely preserved, separately confirms switching and fast-forwarding, and confirms that the checkout and its branch refs will remain quiescent for the entire operation. Stop other Git operations and all processes that may write there, including editors, watchers and background jobs, before invoking the helper. If the user cannot ensure this, do not run it.
+
+The three flags represent those explicit user decisions; an agent must not supply them merely because an audit ran. **Quiescence is an attestation, not an enforceable lock.** Git can remove an empty directory or advance the wrong branch if another process changes the checkout after a safety check. Explain this residual risk before asking for confirmation. With approval, from the shared checkout:
 
     R=<this-skill's-own-directory>/restore-shared-checkout.sh
-    "$R" --confirm-extracted --confirm-restoration
+    "$R" --confirm-extracted --confirm-restoration --confirm-quiescent
 
 This verifies `origin/HEAD` against the remote's advertised default, fetches its commit without replacing the existing tracking ref, then switches to the existing local default branch and fast-forwards it. It refuses a rewritten remote, detached HEAD, linked worktrees, any tracked, untracked or ignored state, empty directories, submodules (including in destination trees), index flags that can hide changes, missing or stale default branches, and current or local-default commits not ancestral to the fetched default. It rechecks local state and prevents overwriting ignored files during checkout and fast-forward. This is intentionally stricter than the audit's patch-equivalence detection: squash-merged or cherry-picked branches need manual review. Preserve and move or stash remaining state with separate user approval; do not delete it to make the command pass. Git may also refuse a switch when another worktree holds the default branch. If any check fails, stop and surface the reason; never force the switch or reset.

@@ -178,9 +178,14 @@ if out="$(cd "$repo" && "$RESTORE" --confirm-restoration 2>&1)"; then
   fail "restoration succeeded without extraction attestation"
 fi
 assert_contains "$out" "confirmation"
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+  fail "restoration succeeded without quiescence confirmation"
+fi
+assert_contains "$out" "confirmation"
+[[ "$(git -C "$repo" branch --show-current)" == old-task ]] || fail "branch changed without quiescence confirmation"
 git -C "$repo" push -q origin main:refs/heads/new-default
 git --git-dir="$remote" symbolic-ref HEAD refs/heads/new-default
-if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded with a stale origin/HEAD"
 fi
 assert_contains "$out" "remote default branch"
@@ -188,7 +193,7 @@ assert_contains "$out" "remote default branch"
 git --git-dir="$remote" symbolic-ref HEAD refs/heads/main
 git -C "$repo" update-index --assume-unchanged base.txt
 printf 'hidden modification\n' >> "$repo/base.txt"
-if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded with an assume-unchanged path"
 fi
 assert_contains "$out" "index flags"
@@ -196,7 +201,7 @@ assert_contains "$out" "index flags"
 git -C "$repo" update-index --no-assume-unchanged base.txt
 printf 'base\n' > "$repo/base.txt"
 printf 'unextracted\n' > "$repo/leftover.txt"
-if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded with unextracted work"
 fi
 assert_contains "$out" "checkout contains local or ignored state"
@@ -205,14 +210,14 @@ assert_contains "$out" "checkout contains local or ignored state"
 rm "$repo/leftover.txt"
 mkdir -p "$repo/cache"
 printf 'ignored\n' > "$repo/cache/ignored"
-if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded with ignored state"
 fi
 assert_contains "$out" "checkout contains local or ignored state"
 rm "$repo/cache/ignored"
 rmdir "$repo/cache"
 mkdir "$repo/empty-directory"
-if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded with an untracked empty directory"
 fi
 assert_contains "$out" "empty directories"
@@ -226,7 +231,7 @@ git -C "$upstream" config user.email test@example.invalid
 printf 'upstream\n' >> "$upstream/base.txt"
 git -C "$upstream" commit -qam upstream
 git -C "$upstream" push -q origin main
-out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"
+out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"
 assert_contains "$out" "restored main"
 [[ "$(git -C "$repo" branch --show-current)" == main ]] || fail "did not switch to main"
 [[ "$(git -C "$repo" rev-parse HEAD)" == "$(git -C "$upstream" rev-parse HEAD)" ]] || fail "did not fast-forward"
@@ -236,7 +241,7 @@ git -C "$repo" switch -q -c unmerged
 printf 'not integrated\n' > "$repo/unmerged.txt"
 git -C "$repo" add unmerged.txt
 git -C "$repo" commit -qm unmerged
-if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded with unintegrated commits"
 fi
 assert_contains "$out" "current HEAD is not an ancestor"
@@ -245,7 +250,7 @@ assert_contains "$out" "current HEAD is not an ancestor"
 # Linked worktrees must never be treated as the shared checkout.
 linked="$TMP_ROOT/restore-linked"
 git -C "$repo" worktree add -q -b linked-restore "$linked" main
-if out="$(cd "$linked" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$linked" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration succeeded in a linked worktree"
 fi
 assert_contains "$out" "not a linked worktree"
@@ -280,6 +285,15 @@ if [[ "${1:-}" == fetch && -n "${TEST_ADVANCE_REMOTE:-}" ]]; then
   "$TEST_REAL_GIT" --git-dir="$TEST_ADVANCE_REMOTE" update-ref refs/heads/main "$TEST_ADVANCE_OID"
   exit
 fi
+if [[ "${1:-}" == symbolic-ref && "${2:-}" == --quiet && "${3:-}" == HEAD && -n "${TEST_BRANCH_COUNTER:-}" ]]; then
+  count=0
+  [[ ! -f "$TEST_BRANCH_COUNTER" ]] || count="$(cat "$TEST_BRANCH_COUNTER")"
+  count=$((count + 1))
+  printf '%s\n' "$count" > "$TEST_BRANCH_COUNTER"
+  if [[ "$count" -eq 3 ]]; then
+    "$TEST_REAL_GIT" switch -q alternate
+  fi
+fi
 exec "$TEST_REAL_GIT" "$@"
 GIT
 chmod +x "$wrapper_dir/git"
@@ -297,12 +311,30 @@ for step in switch merge; do
   fi
   if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
       TEST_INJECT_AT="$step" TEST_INJECT_FILE="$guard_repo/cache/race.txt" \
-      "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+      "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
     fail "restoration overwrote a concurrent ignored file during $step: $out"
   fi
   [[ "$(cat "$guard_repo/cache/race.txt")" == "concurrent user work" ]] ||
     fail "restoration lost a concurrent ignored file during $step"
 done
+
+# A branch change detected before the merge must stop instead of advancing it.
+init_restore_guard restore-branch-change
+git -C "$guard_repo" branch alternate
+original_alternate="$(git -C "$guard_repo" rev-parse alternate)"
+printf 'upstream\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+git -C "$guard_upstream" push -q origin main
+if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
+    TEST_INJECT_AT=none TEST_INJECT_FILE="$guard_repo/unused" \
+    TEST_BRANCH_COUNTER="$TMP_ROOT/branch-check-count" \
+    "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted a changed current branch"
+fi
+assert_contains "$out" "changed during restoration"
+[[ "$(git -C "$guard_repo" rev-parse alternate)" == "$original_alternate" ]] ||
+  fail "restoration advanced the unexpected branch"
 
 # A rewound remote must not destroy the last-known remote-tracking ref.
 init_restore_guard restore-rewind
@@ -315,7 +347,7 @@ git -C "$guard_repo" fetch -q origin main
 tracking_before="$(git -C "$guard_repo" rev-parse origin/main)"
 printf 'existing fetch metadata\n' > "$guard_repo/.git/FETCH_HEAD"
 git --git-dir="$guard_remote" update-ref refs/heads/main "$old_remote"
-if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration accepted a rewound remote"
 fi
 assert_contains "$out" "remote default branch"
@@ -339,7 +371,7 @@ git --git-dir="$guard_remote" update-ref refs/heads/main "$first_remote"
 if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
     TEST_INJECT_AT=none TEST_INJECT_FILE="$guard_repo/unused" \
     TEST_ADVANCE_REMOTE="$guard_remote" TEST_ADVANCE_OID="$second_remote" \
-    "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+    "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration accepted a default branch that moved during fetch"
 fi
 assert_contains "$out" "remote default branch changed"
@@ -351,7 +383,7 @@ init_restore_guard restore-incoming-submodule
 git -C "$guard_upstream" update-index --add --cacheinfo "160000,$(git -C "$guard_upstream" rev-parse HEAD),nested"
 git -C "$guard_upstream" commit -qm 'add gitlink'
 git -C "$guard_upstream" push -q origin main
-if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration accepted an incoming submodule"
 fi
 assert_contains "$out" "submodules require manual review"
@@ -368,7 +400,7 @@ git -C "$guard_upstream" commit -qm 'remove gitlink'
 git -C "$guard_upstream" push -q origin main
 git -C "$guard_repo" fetch -q origin main
 git -C "$guard_repo" update-ref refs/heads/main "$local_gitlink"
-if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration 2>&1)"; then
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
   fail "restoration accepted a submodule in the local default branch"
 fi
 assert_contains "$out" "submodules require manual review"

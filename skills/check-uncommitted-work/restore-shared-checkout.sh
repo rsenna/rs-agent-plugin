@@ -6,15 +6,16 @@ fail() {
   exit 1
 }
 
-[[ $# -eq 2 && "$1" == --confirm-extracted && "$2" == --confirm-restoration ]] ||
-  fail "requires confirmation: --confirm-extracted --confirm-restoration"
+[[ $# -eq 3 && "$1" == --confirm-extracted && "$2" == --confirm-restoration && "$3" == --confirm-quiescent ]] ||
+  fail "requires confirmation: --confirm-extracted --confirm-restoration --confirm-quiescent"
 
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || fail "not inside a git repository"
 cd "$repo_root"
 git_dir="$(cd "$(git rev-parse --git-dir)" && pwd -P)" || fail "cannot resolve git directory"
 common_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" || fail "cannot resolve common git directory"
 [[ "$git_dir" == "$common_dir" ]] || fail "run from the shared checkout, not a linked worktree"
-[[ -n "$(git branch --show-current)" ]] || fail "detached HEAD requires manual review"
+initial_ref="$(git symbolic-ref --quiet HEAD)" || fail "detached HEAD requires manual review"
+initial_head="$(git rev-parse --verify HEAD)" || fail "cannot inspect current HEAD"
 
 check_checkout() {
   local index_flags status empty_dirs submodules
@@ -70,14 +71,16 @@ for tree in "$local_ref" "$remote_head_oid"; do
 done
 
 check_checkout
+[[ "$(git symbolic-ref --quiet HEAD)" == "$initial_ref" && "$(git rev-parse HEAD)" == "$initial_head" ]] ||
+  fail "current branch changed during restoration; review it manually"
 git update-ref "$default_ref" "$remote_head_oid" "$tracking_head" ||
   fail "origin/$default_branch changed during restoration; review it manually"
 git switch --no-overwrite-ignore "$default_branch" || fail "cannot switch to $default_branch"
 check_checkout
-[[ "$(git rev-parse HEAD)" == "$local_head" ]] ||
+[[ "$(git symbolic-ref --quiet HEAD)" == "$local_ref" && "$(git rev-parse HEAD)" == "$local_head" ]] ||
   fail "$default_branch changed during restoration; review it manually"
 git merge --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
   fail "cannot fast-forward $default_branch"
-[[ "$(git rev-parse HEAD)" == "$remote_head_oid" ]] ||
+[[ "$(git symbolic-ref --quiet HEAD)" == "$local_ref" && "$(git rev-parse HEAD)" == "$remote_head_oid" ]] ||
   fail "$default_branch changed during restoration; review the checkout manually"
 printf 'restored %s to origin/%s\n' "$default_branch" "$default_branch"
