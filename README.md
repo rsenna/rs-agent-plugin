@@ -9,95 +9,10 @@ _Personal AI agent plugin: a collection of agent-agnostic skills_.
 
 ## Install
 
-Download the repo (or add it as a git submodule) and wire the skills into your agent runtime:
-
-```bash
-git clone https://github.com/rsenna/rs-agent-plugin.git
-cd rs-agent-plugin
-# install under $HOME/.agents/skills by default
-python3 - <<'PY'
-import os, pathlib
-root = pathlib.Path.cwd()
-default_root = pathlib.Path.home() / ".agents" / "skills"
-install_root = pathlib.Path(os.environ.get("AGENT_SKILLS_ROOT") or default_root)
-install_root.mkdir(parents=True, exist_ok=True)
-# this repo's skills, plus any upstream ones synced per "Shared skill dependencies"
-sources = [root / "skills", root / ".agents" / "skills"]
-for skill_md in (md for src in sources for md in sorted(src.glob("*/SKILL.md"))):
-    skill_dir = skill_md.parent
-    target = install_root / skill_dir.name
-    if target.exists() or target.is_symlink():
-        print(f"Skipping existing skill: {target}")
-        continue
-    target.symlink_to(skill_dir)
-PY
-```
-
-Override `AGENT_SKILLS_ROOT` if your agent looks elsewhere. This recipe
-never replaces existing skills; inspect any skipped path before changing it. The scan includes
-`hindsight-homelab`. Restart the agent to refresh its skill catalog.
-
-### Alternate install: vercel-labs/skills
-
-This repo is also installable via [vercel-labs/skills](https://github.com/vercel-labs/skills)
-(`bunx skills`, or `npx skills` if you don't have Bun), which discovers skills
-the same way (`skills/<name>/SKILL.md` with `name`/`description` frontmatter)
-and installs across dozens of agents:
-
-```bash
-bunx skills add rsenna/rs-agent-plugin --skill '*' -a claude-code -a opencode -g
-```
-
-**This replaces any installed skill of the same name**, without prompting when
-it detects that an agent is running it. Check `bunx skills list -g` first, or use
-the Python recipe above, which never overwrites. (Avoid `--all`: it targets every
-supported agent, whatever `-a` says.)
-
-A global install (`-g`) lands the "universal" copy at `~/.agents/skills/<name>/`
-and symlinks it into each other target agent's own skills folder (e.g.
-`~/.claude/skills/<name>` → `~/.agents/skills/<name>`) — no duplication, and the
-`~/.agents/skills` root matches the python recipe above's own default. Note
-`<name>` there is each `SKILL.md`'s **frontmatter** `name:`, not its directory
-name — identical to the directory name, except that `clawhub.obsidian-cli` and
-`clawhub.obsidian-bases` install under `obsidian-official-cli` and
-`obsidian-bases` respectively via `bunx`/`npx skills` (their frontmatter
-names), vs. their directory names via the python recipe above. Either way
-works standalone; installing the *same* skill through both methods just gets
-you two separately-named copies for those two, not a conflict. A project-local
-install (no `-g`) roots the same layout at `./.agents/skills/` instead. Either
-way, every `SKILL.md` in this plugin resolves its own plumbing scripts relative to
-wherever it was actually installed, so both install paths work.
-
-### Shared skill dependencies
-
-The issue and PR workflows also depend on upstream skills listed in
-`package.json`. Install [mise](https://mise.jdx.dev/), then run:
-
-```bash
-mise install node uv
-mise exec -- npm ci --ignore-scripts
-mise exec -- uv sync --locked
-mise exec -- ./node_modules/.bin/skills sync --frozen-lockfile -y
-```
-
-The last command installs the pinned upstream skills into this project's agent
-directories; select agents with `-a <agent>` if auto-detection is not suitable.
-To use them across projects, run it in the clone you keep (links into a
-temporary worktree break when it is removed), then rerun the Python recipe
-above: it also links the skills synced into `.agents/skills/`, and still skips
-anything already installed. For an agent with its own skills folder, rerun it
-with that root too, e.g. `AGENT_SKILLS_ROOT="$HOME/.claude/skills"`.
-
-Avoid `skills add ... -g` for these: it replaces an existing skill of the same
-name, without prompting when it detects that an agent is running it.
-
-These are upstream-maintained skills; review their contents and security
-assessments before use. `context-engineering` is included because
-`spec-driven-development` references it. To update, change the revisions in
-`package.json`, then refresh `skills-lock.json` with
-`mise exec -- ./node_modules/.bin/skills sync -y`.
-Don't edit synced skills in place, including through global links: updates
-replace them. An agent may need a restart before newly installed skills appear.
+Download the repository or add it as a submodule, then follow the
+[installation instructions](AGENTS.md#installation) for the bundled and
+upstream skills. The alternate installer **replaces existing skills with the
+same name**; inspect installed skills before using it.
 
 ## PR-related Skills
 
@@ -138,15 +53,12 @@ Each skill's `SKILL.md` documents its own commands and guardrails in full.
 
 #### Summary
 
-This repo uses Graphify to build a queryable knowledge graph of its own codebase: god nodes, community structure, cross-file relationships. The `graphifyy` package and its dependencies are locked in `uv.lock`.
-
-After code changes, run `mise exec -- uv run --locked graphify update .` to keep the committed graph current before it ships into a PR.
+This repo maintains a queryable knowledge graph of its codebase. See
+[AGENTS.md](AGENTS.md#installation) for setup and usage.
 
 #### Queries
 
-For codebase questions, run `mise exec -- uv run --locked graphify query "<question>"` before falling back to raw grep or file browsing (see `AGENTS.md`).
-
-`mise exec -- uv run --locked graphify path "<A>" "<B>"` and `mise exec -- uv run --locked graphify explain "<concept>"` work the same way for narrower lookups.
+The graph supports queries about components and their relationships.
 
 #### Files
 

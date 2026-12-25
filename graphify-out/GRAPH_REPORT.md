@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-25)
 
 ## Corpus Check
-- 55 files · ~43,454 words
+- 55 files · ~43,393 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 13 file(s) not represented in the graph (top: (none) 5, .fish 3, .dir 2)
+- Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 456 nodes · 545 edges · 49 communities (28 shown, 21 thin omitted)
+- 455 nodes · 545 edges · 50 communities (29 shown, 21 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e35d47fc`
+- Built from commit: `09b2dc9b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - Obsidian Bases Skill
 - Shared Hindsight memory
 - project.yml
-- Functions Reference
+- clawhub.obsidian-bases/skill-card.md
 - opencode
 - pr.sh
 - repo-standard.sh
@@ -57,6 +57,7 @@
 - package.json
 - Issue #44 — Racket development skills and opt-in preference
 - rs-agent-plugin-tools
+- rs-agent-plugin
 
 ## God Nodes (most connected - your core abstractions)
 1. `pr.sh script` - 14 edges
@@ -76,7 +77,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (49 total, 21 thin omitted)
+## Communities (50 total, 21 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
@@ -84,23 +85,23 @@ Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette
 
 ### Community 1 - "Agent Operations Guide"
 Cohesion: 0.06
-Nodes (28): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, One-time setup: graphify merge driver, Quality Gate, Repo Notes (+20 more)
+Nodes (29): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+21 more)
 
 ### Community 2 - "Obsidian Bases Skill"
-Cohesion: 0.07
-Nodes (30): Cards View, Common Formula Errors, Complete Examples, Daily Notes Index, Date Arithmetic, Default Summary Formulas, Duration Type, Embedding Bases (+22 more)
+Cohesion: 0.04
+Nodes (43): Any Type Functions, Date Arithmetic, Date Functions & Fields, Duration Type, File Functions, Functions Reference, Global Functions, Link Functions (+35 more)
 
 ### Community 3 - "Shared Hindsight memory"
-Cohesion: 0.07
-Nodes (27): Consequences, Context, Decision, Shared memory across agent sessions, Status, Alternate install: vercel-labs/skills, Design decisions, Development Remarks (+19 more)
+Cohesion: 0.13
+Nodes (13): Consequences, Context, Decision, Shared memory across agent sessions, Status, 1. Check the destination before each invocation, 2. Bank and tag schema, 3. Three kinds of content (+5 more)
 
 ### Community 4 - "project.yml"
 Cohesion: 0.08
 Nodes (25): activation_command, activation_command_timeout, added_modes, agent_interface, default_modes, encoding, excluded_apis, excluded_tools (+17 more)
 
-### Community 5 - "Functions Reference"
-Cohesion: 0.08
-Nodes (23): Any Type Functions, Date Arithmetic, Date Functions & Fields, Duration Type, File Functions, Functions Reference, Global Functions, Link Functions (+15 more)
+### Community 5 - "clawhub.obsidian-bases/skill-card.md"
+Cohesion: 0.18
+Nodes (10): Deployment Geography for Use: <br>, Description: <br>, Ethical Considerations: <br>, Known Risks and Mitigations: <br>, License/Terms of Use: <br>, Publisher: <br>, Reference(s): <br>, Skill Output: <br> (+2 more)
 
 ### Community 6 - "opencode"
 Cohesion: 0.08
@@ -190,6 +191,10 @@ Nodes (4): Before wiring up anything automated, Getting access, PatchMon adminis
 Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
+### Community 49 - "rs-agent-plugin"
+Cohesion: 0.17
+Nodes (12): Design decisions, Development Remarks, Files, Graphify, Guardrails these skills share, Install, Merge conflicts on `graph.json`/`GRAPH_REPORT.md`, PR-related Skills (+4 more)
+
 ## Knowledge Gaps
 - **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 281 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
@@ -204,11 +209,11 @@ _Questions this graph is uniquely positioned to answer:_
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
-- **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.0625 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06050420168067227 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
 - **Should `Shared Hindsight memory` be split into smaller, more focused modules?**
-  _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `project.yml` be split into smaller, more focused modules?**
+  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
