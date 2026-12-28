@@ -2,17 +2,19 @@
 #lang racket/base
 
 ;; Look up what a module exports, and one identifier's arity, keywords and doc
-;; page, without a browser.  Usage: api.rkt <module-path | file.rkt> [identifier]
+;; page, without a browser.  Usage: api.rkt <module-path> [identifier]
+;; It loads the module, which runs that module's code: use it on installed
+;; libraries only.  Source files are not accepted.
 ;; Needs a full Racket distribution (scribble-lib and racket-index).
 
 (require scribble/xref
          setup/xref)
 
-;; A collection path such as "racket/string", or an existing file.
+;; A collection path such as "racket/string"; #f for anything else, so that no
+;; source file is ever loaded.
 (define (module-path-of text)
-  (if (file-exists? text)
-      (list 'file text)
-      (string->symbol text)))
+  (define mod (string->symbol text))
+  (and (module-path? mod) mod))
 
 ;; All run-time (phase 0) exports.  Both lists matter: procedures with keyword
 ;; arguments, such as `string-split`, are exported as syntax.
@@ -55,6 +57,9 @@
   (command-line
    #:args (module-path [identifier #f])
    (define mod (module-path-of module-path))
+   (unless mod
+     (eprintf "not a library module path: ~a\n" module-path)
+     (exit 1))
    (with-handlers ([exn:fail:filesystem:missing-module?
                     (lambda (_)
                       (eprintf "no such module: ~a\n" module-path)
@@ -79,4 +84,5 @@
   ;; Macros and core forms are described, not crashed on.
   (for ([form '(define for/list)])
     (check-regexp-match #rx"not a procedure" (describe 'racket/base form)))
+  (check-false (module-path-of "dir/file.rkt"))
   (check-equal? (arity->string (procedure-arity list)) "at least 0"))

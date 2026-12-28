@@ -249,7 +249,8 @@ prompt, run with the skill installed, asked for a script summing a CSV column.
 | Oh My Pi (`claude-opus-5-6`, memory off) | 19.8.14 | yes / no | yes / no | yes |
 | OpenCode (`gpt-6.3-astra`) | 2.5.1 | yes / no | yes / no | yes |
 
-The script compiled and printed the branch in all ten Racket runs, so the task
+The script compiled and printed the branch in all ten Racket runs (five with
+the skill, five without), so the task
 was too easy to show a difference in correctness. User-level configuration was
 not isolated (except Claude Code, limited to project settings), and memory was
 not checked for Claude Code, Codex or Copilot CLI. The trial used the skill

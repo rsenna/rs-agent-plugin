@@ -11,7 +11,8 @@ description: >
 
 # Racket development
 
-Paths below are relative to the directory holding this file.
+`<skill>` below is the directory holding this file. Replace it with that full
+path: commands run from the project, not from the skill.
 
 ## Before writing
 
@@ -24,15 +25,16 @@ Paths below are relative to the directory holding this file.
 ## Check APIs from a terminal
 
 Do not rely on memory or on other Lisps and Schemes. `raco docs` opens a
-browser, so use the script here:
+browser, so use this script. It needs a full Racket distribution, not Minimal
+Racket; if it cannot run, say that the lookup was unavailable.
 
 ```bash
-racket scripts/api.rkt racket/string               # everything it exports
-racket scripts/api.rkt racket/string string-split  # arity, keywords, doc page
+racket <skill>/scripts/api.rkt racket/string               # everything it exports
+racket <skill>/scripts/api.rkt racket/string string-split  # arity, keywords, doc page
 ```
 
-The first argument may also be a project's `.rkt` file (this runs its top
-level). The doc page it prints is a local HTML file; read it for behaviour and
+The script loads the module, which runs its code, so use it on installed
+libraries only; read a project's source instead. The doc page it prints is a local HTML file; read it for behaviour and
 contracts. Before depending on a package outside the standard distribution,
 check `raco pkg show <name>` (installed) and `raco pkg catalog-show <name>`
 (available; needs the network), and ask before adding one.
@@ -56,7 +58,8 @@ check `raco pkg show <name>` (installed) and `raco pkg catalog-show <name>`
   argument. Do not build a shell command string.
 - Use paths (`build-path`), not string concatenation.
 - Handle exit code, stdout and stderr explicitly, drain both pipes while the
-  process runs, set a timeout and clean up. See `references/subprocess.rkt`.
+  process runs, set a timeout and clean up. Bound what you capture.
+  See `<skill>/references/subprocess.rkt`.
 - Run without prompting; offer structured output (`json`) when a program will
   read the result.
 - Make repeated runs safe.
@@ -77,4 +80,4 @@ they printed; if you could not run them, say the code is unverified.
 
 ## References
 
-Load only what the task needs. `references/README.md` lists them.
+Load only what the task needs. `<skill>/references/README.md` lists them.
