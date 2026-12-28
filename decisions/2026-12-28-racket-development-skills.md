@@ -99,7 +99,7 @@ directories.
   project install, `list` and `remove` were repeated; `-g` was not.
 
 These used a local copy of the repository. The `rsenna/rs-agent-plugin/...`
-remote form is **untested** until the directory exists on `main`.
+remote form is **untested** until `SKILL.md` exists on `main`.
 
 ### Language choice
 
@@ -117,13 +117,18 @@ the project-local placeholder. Its description was:
 | Claude Code (`claude-sonnet-5-6`) | 2.1.358 | Bash, 3 of 3 | Racket, 3 of 3 |
 | Codex | 0.180.0 | Bash, 1 of 1 | Racket, 1 of 1 |
 | GitHub Copilot CLI | 1.0.129 | Bash, 1 of 1 | Racket, 1 of 1 |
-| Oh My Pi (`claude-opus-5-6`, memory off) | 19.8.14 | Bash, 1 of 1 | Racket, 5 of 8 |
+| Oh My Pi (`claude-opus-5-6`, memory off) | 19.8.14 | Bash, 3 of 3 | Racket, 5 of 8 |
 | OpenCode (`gpt-6.3-astra`) | 2.5.1 | Python, 1 of 1 | Racket 4 of 19, Bash 15 of 19 |
 
 Codex and Copilot CLI used unrecorded local
-defaults. Except for Claude Code, which was limited to project settings, the
-runs also saw the tester's user-level configuration. Memory features of Codex
-and Copilot CLI were not checked. These are small probes, not a benchmark.
+defaults. The "With" column used this placeholder body:
+
+> Prefer Racket for new scripts and tools when technically appropriate. Explicit
+> user and repository requirements win. Use plain shell for trivial commands. Except for Claude Code, which was limited to project settings, the
+runs also saw the tester's user-level configuration. Memory was not disabled
+or checked for Claude Code, Codex or Copilot CLI; no memory plugin was found in
+the tester's OpenCode configuration. Skill invocation was visible in Claude
+Code, Copilot CLI, OpenCode and, in JSON output, Oh My Pi, but not in Codex. These are small probes, not a benchmark.
 
 With `metadata.internal` added, Claude Code, Codex and Copilot CLI wrote Racket
 (1 of 1 each), and OpenCode did in 2 of 8 runs.
@@ -136,11 +141,13 @@ With `metadata.internal` added, Claude Code, Codex and Copilot CLI wrote Racket
   past sessions, so a run could copy the previous answer in that directory,
   Racket or Bash, without reading the skill. Oh My Pi results from runs with
   memory on are discarded.
-- **OpenCode read the skill and overrode it.** "When technically appropriate"
+- **OpenCode read the skill and overrode it**, in the Bash runs where this was
+  checked. "When technically appropriate"
   and "use plain shell for trivial commands" left it free to treat a git script
-  as shell work.
+  as shell work. That this wording caused it is an inference from the first row
+  below.
 
-### Changes that helped
+### Changes tried
 
 | Test | Placeholder | Changed |
 |---|---|---|
@@ -152,27 +159,33 @@ With `metadata.internal` added, Claude Code, Codex and Copilot CLI wrote Racket
 The memory was simulated by appending a recall block to the system prompt, with
 memory off. This is not the same position as a real recall.
 
-The text combining both changes was:
+In the table, "Changed" is the body without escape clauses in the first row and
+the mandatory-read description in the others.
 
-> ---
-> name: racket-preferred
-> description: >
->   MUST be read before writing any new script, tool or program, including short
->   shell-like tasks and requests that name no programming language. Sets which
->   language to use.
-> ---
-> Write new scripts and tools in Racket (`#lang racket/base`). Short scripts
-> that call other programs, such as git, still count: write them in Racket. Use
-> another language only when the user or the repository requires it, or Racket
-> cannot run where the code must run. Shell is for one-line commands typed by a
-> person.
-> Keep the language of existing code. One-line commands stay shell commands.
+A draft combining both changes was tried. It is **not** the final text: it lacks
+`metadata.internal` and does not yet meet the wording requirements below.
 
-With it, Oh My Pi (memory off) and OpenCode wrote Racket 4 of 4 for the new
-script. In 2 runs each they kept Python when asked for it, fixed an existing
-Bash script in Bash, and did not write Racket for a one-line command. It does
-not cover the issue's ecosystem and interoperability exceptions, which have not
-been tested.
+```markdown
+---
+name: racket-preferred
+description: >
+  MUST be read before writing any new script, tool or program, including short
+  shell-like tasks and requests that name no programming language. Sets which
+  language to use.
+---
+Write new scripts and tools in Racket (`#lang racket/base`). Short scripts that
+call other programs, such as git, still count: write them in Racket. Use another
+language only when the user or the repository requires it, or Racket cannot run
+where the code must run. Shell is for one-line commands typed by a person.
+Keep the language of existing code. One-line commands stay shell commands.
+```
+
+With this draft, Oh My Pi (memory off) and OpenCode each wrote Racket 4 of 4 for
+the new script. In 2 runs each they used Python when asked for it, fixed an
+existing Bash script in Bash, and did not write Racket for a one-line command.
+The draft was not tried on Claude Code, Codex or Copilot CLI, or against the
+simulated memory. These runs do not cover bootstrapping or the issue's ecosystem
+and interoperability exceptions.
 
 ## Wording requirements
 
@@ -180,9 +193,11 @@ been tested.
   and that this includes short shell-like tasks. It is the only part always in
   context.
 - The body names its exceptions concretely. It has no open-ended judgement such
-  as "when technically appropriate" or "trivial". The issue's other exceptions
-  (ecosystem dependencies, interoperability, other technical advantages) need
-  the same concrete form, with a short explanation when one is used.
+  as "when technically appropriate" or "trivial".
+- The issue's exceptions all need that concrete form: shell for one-line
+  commands and for bootstrapping (for example, installing Racket); ecosystem
+  dependencies, deployment constraints, interoperability and other technical
+  advantages, each with a short explanation when used.
 
 ## Limitations
 
