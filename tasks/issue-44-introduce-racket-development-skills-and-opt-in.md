@@ -8,7 +8,7 @@ Dependency order: Task 1 establishes the evidence-based design; Tasks 2 and 3 im
 
 **Delivery:** one PR per task, following `fix-mapped-issue`. This departs from the issue's "single focused PR" definition of done, by maintainer decision. Each task branches from `main` once its dependencies are merged.
 
-- [ ] **1 — Evaluate activation options and record the architecture**
+- [x] **1 — Evaluate activation options and record the architecture** — ✅ merged (#48)
   - Acceptance: compare the existing policy stub, both documented installers, and native skill/rule discovery across the target harnesses; choose a minimal approach that keeps Racket expertise separate from the opt-in preference and documents verified limits in an ADR. The preference must be placed where no ordinary bulk install picks it up: not under `skills/` or `.agents/skills/` (both scanned by the Python recipe), and not discovered by `bunx skills add --skill '*'`, with or without `--full-depth`.
   - Verify: support claims are evidence-backed and all issue constraints are addressed; in isolated temporary environments, run both documented installers against a placeholder at the chosen location and confirm neither installs it; run the quality gate.
   - Files: `decisions/YYYY-MM-DD-racket-development-skills.md`, `policies/racket-preferred/README.md`
@@ -18,7 +18,7 @@ Dependency order: Task 1 establishes the evidence-based design; Tasks 2 and 3 im
   - Files: `skills/racket-development/SKILL.md`, `skills/racket-development/references/`
   - Depends on: Task 1
 - [ ] **3 — Implement an independently selectable Racket preference** 🔒ask-first
-  - Acceptance: implement the chosen preference so it can be enabled globally or per project, is discoverable before language selection, remains opt-in under bulk skill installation, and can be removed without removing Racket expertise or affecting other projects. Prefer Racket only for technically appropriate new work; allow trivial shell commands, preserve existing application languages, follow user/repository requirements, avoid preference-only rewrites, consult the development skill when available, and explain substantial departures. Pause for approval before adding dependencies or changing CI/secrets.
+  - Acceptance: implement the chosen preference so it can be enabled globally or per project, is discoverable before language selection, remains opt-in under bulk skill installation, and can be removed without removing Racket expertise or affecting other projects. Follow the wording requirements in the ADR: a mandatory-read `description`, and a body whose exceptions are concrete, with no open-ended judgement such as "when technically appropriate" or "trivial". Prefer Racket for new work, including short scripts that call other programs; leave one-line commands as shell, preserve existing application languages, follow user/repository requirements, avoid preference-only rewrites, consult the development skill when available, and explain substantial departures. Pause for approval before adding dependencies or changing CI/secrets.
   - Verify: demonstrate isolated global/project-local activation and removal without editing actual operator configuration, and confirm that a bulk install through each installer leaves the preference inactive; run the quality gate.
   - Files: `policies/racket-preferred/`, selected skill/rule artifacts
   - Depends on: Task 1
@@ -28,7 +28,7 @@ Dependency order: Task 1 establishes the evidence-based design; Tasks 2 and 3 im
   - Files: `README.md`, `AGENTS.md`, relevant skill/policy documentation
   - Depends on: Tasks 2 and 3
 - [ ] **5 — Record behavioral evaluations and complete acceptance review**
-  - Acceptance: add reusable language-selection prompts, including at least the ten in the issue's evaluation table with their expected behaviour, and initial results for six configurations: neither capability; global expertise only; local preference only; both local; global expertise plus preference in another project; both global. Record harness/model, scope, discovery, invocation, selected language, and compile/test results; exercise at least one harness end-to-end, note other harness limitations, and privacy-review public/generated artifacts.
+  - Acceptance: add reusable language-selection prompts, including at least the ten in the issue's evaluation table with their expected behaviour, and initial results. Run every evaluation with agent memory and memory retention off and in a fresh directory, record how that was ensured, and repeat each prompt enough to report a count. Cover six configurations: neither capability; global expertise only; local preference only; both local; global expertise plus preference in another project; both global. Record harness/model, scope, discovery, invocation, selected language, and compile/test results; exercise at least one harness end-to-end, note other harness limitations, and privacy-review public/generated artifacts.
   - Verify: confirm issue acceptance criteria, installation behavior, and privacy constraints; run applicable Racket checks and the quality gate.
   - Files: evaluation prompts/results, affected generated artifacts
   - Depends on: Tasks 2–4
