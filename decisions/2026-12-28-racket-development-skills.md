@@ -1,0 +1,127 @@
+# Racket development expertise and opt-in preference
+
+Issue: #44. Status: accepted design; the skill and the preference are not implemented yet.
+
+## Motivation
+
+Agents mix Bash, Python and JavaScript into automation without a technical
+reason. Racket can cover scripting, subprocess work, concurrency and small
+language tooling with one standard distribution.
+
+## Decision
+
+Two independent skills, in two places:
+
+| Capability | Location | Installed by a default bulk install |
+|---|---|---|
+| Development expertise | `skills/racket-development/` | yes |
+| Language preference | `policies/racket-preferred/SKILL.md` | no |
+
+The preference is a policy delivered through a minimal skill wrapper. Its
+`SKILL.md` is the canonical definition; the `README.md` beside it explains
+activation. Its `description` must tell agents to consult it before choosing a
+language, without requiring the request to mention Racket.
+
+Activation is one command naming the policy directory, and needs no manual
+edit of `AGENTS.md`, `CLAUDE.md` or harness configuration:
+
+```bash
+bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred      # this project
+bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred -g   # global
+bunx skills remove racket-preferred                                   # add -g for global
+```
+
+Select harnesses with `-a <agent>`. The expertise skill is unaffected by
+removing the preference.
+
+## Terms
+
+- **Skill**: reusable expertise or procedure, loaded on demand.
+- **Policy**: a desired behaviour or constraint.
+- **Rule**: a harness-specific always-on instruction implementing a policy.
+- **Hook**: an operation run on an event.
+
+These are provisional, drawn from this one case. No rule or hook is added.
+
+## Alternatives considered
+
+| Alternative | Why not |
+|---|---|
+| `skills/racket-preferred/` | Both documented installers would activate it in a bulk install |
+| Policy distributed separately, outside skill tooling | Needs a new installer or manual copying |
+| Native rules | No common format or location (below); would need one adapter per harness |
+| Hook enforcement | The issue asks for a soft preference |
+
+Native rules stay the fallback for a harness where skill discovery proves
+unreliable. As documented by each vendor on 2026-12-28:
+
+| Harness | Always-on instructions | Standalone drop-in file |
+|---|---|---|
+| Claude Code | `CLAUDE.md`, `.claude/rules/`, `~/.claude/rules/` | yes |
+| Codex | `AGENTS.md` only | no |
+| OpenCode | `AGENTS.md`; extra files need `opencode.json` | only where no `AGENTS.md` exists |
+| GitHub Copilot CLI | `*.instructions.md` under `.github/instructions/` or `~/.copilot/instructions/` | yes |
+| Oh My Pi | `AGENTS.md`, `CLAUDE.md` | not established |
+
+## Evidence
+
+Tested on macOS with a placeholder preference, skills CLI 1.12.2 and temporary
+directories.
+
+### Installers
+
+- `skills add <repo> --list` found 12 skills and not the one under `policies/`.
+- `skills add <repo> --skill '*' -g` did not install it.
+- **`--full-depth` found 13, including it.** A bulk install with that flag
+  would activate the preference.
+- The Python recipe in `AGENTS.md` did not link it.
+- Naming the policy directory installed it, per project and with `-g`;
+  `skills remove` removed it in both scopes.
+
+These used a local copy of the repository. The `rsenna/rs-agent-plugin/...`
+remote form is **untested** until the directory exists on `main`.
+
+### Language choice
+
+One language-neutral prompt ("inspect all Git repositories in a directory and
+report which have uncommitted changes"), in an empty project with and without
+the project-local placeholder:
+
+| Harness | Version | Without | With |
+|---|---|---|---|
+| Claude Code (`claude-sonnet-5-6`) | 2.1.358 | Bash, 3 of 3 | Racket, 3 of 3 |
+| Codex | 0.180.0 | Bash, 1 of 1 | Racket, 1 of 1 |
+| GitHub Copilot CLI | 1.0.129 | Bash, 1 of 1 | Racket, 1 of 1 |
+| Oh My Pi | 19.8.14 | Bash, 1 of 1 | Racket, 1 of 1 |
+| OpenCode (`gpt-6.3-astra`) | 2.5.1 | Python, 1 of 1 | Racket 2 of 3, Bash 1 of 3 |
+
+Skill invocation was visible in Claude Code, Copilot CLI and OpenCode, not in
+Codex or Oh My Pi. In the OpenCode Bash run the skill was loaded and not
+followed. Models for the other three were their local defaults and were not
+recorded. Except for Claude Code, which was limited to project settings, the
+runs also saw the tester's user-level configuration. These are small probes,
+not a benchmark.
+
+## Limitations
+
+- Discovery and adherence are model behaviour, never guaranteed.
+- Global activation was tested for file placement and removal only, not for
+  behaviour. Global discovery by Copilot CLI and Oh My Pi is unverified.
+- Paseo was not tested separately; it depends on the underlying provider.
+- The skills CLI replaces an installed skill of the same name, and removes by
+  name regardless of source.
+- Do not activate the preference project-locally inside a clone of this
+  repository and then run the Python recipe: it scans `.agents/skills/` and
+  would link the preference globally.
+
+## Reference format
+
+The expertise skill keeps `SKILL.md` short and links to references that are
+loaded only when relevant. References are preferably annotated, independently
+executable `.rkt` files with assertions, so `raco test` checks them.
+
+## Implications for future policies
+
+A policy that should be opt-in can follow the same shape:
+`policies/<name>/SKILL.md`, installed by path. That is a precedent, not a
+framework; revisit it when a second policy is implemented.
