@@ -35,9 +35,9 @@ bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-
 bunx skills remove racket-preferred -p                                # -g for global
 ```
 
-Keep `-p` for a project install: without it, an interactive terminal asks for a
-scope, and a `scope: global` CLI setting changes the default. `remove` has no
-`-p` flag; omit `-g` and choose project scope if asked.
+Keep the scope flag on every command: without it, a `scope: global` CLI setting
+changes the default, and an interactive `add` asks for a scope. `remove -p` works
+in 1.12.2 although `skills --help` does not list it.
 
 Select harnesses with `-a <agent>`. The expertise skill is unaffected by
 removing the preference.
