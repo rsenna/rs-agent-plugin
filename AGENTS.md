@@ -117,13 +117,22 @@ the persistent clone, not a temporary worktree:
 
 ```bash
 mise exec -- python - <<'PY'
-import os, pathlib
+import json, os, pathlib
 root = pathlib.Path.cwd()
 default_root = pathlib.Path.home() / ".agents" / "skills"
 install_root = pathlib.Path(os.environ.get("AGENT_SKILLS_ROOT") or default_root)
 install_root.mkdir(parents=True, exist_ok=True)
-sources = [root / "skills", root / ".agents" / "skills"]
-for skill_md in (md for src in sources for md in sorted(src.glob("*/SKILL.md"))):
+# From .agents/skills, link only the declared upstream dependencies: anything else
+# there was installed for this clone alone and must not become global.
+declared = [n for s in json.loads((root / "package.json").read_text())["skills"] for n in s["skills"]]
+skill_mds = sorted((root / "skills").glob("*/SKILL.md"))
+for name in declared:
+    md = root / ".agents" / "skills" / name / "SKILL.md"
+    if md.is_file():
+        skill_mds.append(md)
+    else:
+        print(f"Skipping unsynced dependency: {name}")
+for skill_md in skill_mds:
     skill_dir = skill_md.parent
     target = install_root / skill_dir.name
     if target.is_symlink() and not target.exists():
