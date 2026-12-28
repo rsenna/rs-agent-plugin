@@ -29,8 +29,8 @@ browser, so use this script. It needs a full Racket distribution, not Minimal
 Racket; if it cannot run, say that the lookup was unavailable.
 
 ```bash
-racket <skill>/scripts/api.rkt racket/string               # everything it exports
-racket <skill>/scripts/api.rkt racket/string string-split  # arity, keywords, doc page
+racket "<skill>/scripts/api.rkt" racket/string               # everything it exports
+racket "<skill>/scripts/api.rkt" racket/string string-split  # arity, keywords, doc page
 ```
 
 The script loads the module, which runs its code, so use it on installed
