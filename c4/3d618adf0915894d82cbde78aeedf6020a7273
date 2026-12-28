@@ -1,0 +1,29 @@
+graphify-out/GRAPH_REPORT.md
+  s_566fde27574ecb::t_0a34b0fed17d59 4,9,14,31,59-60,81,131-133,168-169,191-194,199-201,203-205,208-209,216-217,222
+graphify-out/graph.json
+  s_566fde27574ecb::t_fd2bd1311ad135 1
+skills/check-uncommitted-work/SKILL.md
+  s_566fde27574ecb::t_e2adfaafa9a7d2 26-46
+skills/check-uncommitted-work/restore-shared-checkout.sh
+  s_566fde27574ecb::t_7263898743935f 1-174
+skills/check-uncommitted-work/test-check-uncommitted-work.sh
+  s_566fde27574ecb::t_ad97d1181a0ace 6,17,166-801
+tasks/issue-30-add-a-check-uncommitted-work-skill.md
+  s_566fde27574ecb::t_e62a36565672be 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c43d618adf0915894d82cbde78aeedf6020a7273",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
