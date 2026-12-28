@@ -3,9 +3,10 @@ name: racket-development
 description: >
   MUST be read before writing, changing, reviewing, debugging or testing any
   Racket code (.rkt files and #lang racket scripts), including short scripts and
-  one-off automation written in Racket. Gives the idioms, the way to check APIs
-  from a terminal, and the commands that validate the result. It does not choose
-  the language of a task.
+  one-off automation, command-line utilities, libraries and language tools
+  written in Racket. Gives the idioms, the way to check APIs from a terminal, and
+  the commands that validate the result. It does not choose the language of a
+  task.
 ---
 
 # Racket development
@@ -17,7 +18,8 @@ Paths below are relative to the directory holding this file.
 1. Run `racket --version` and `raco help`. If Racket is missing, say so: do not
    install it unasked, and do not claim the code was validated.
 2. Follow the project's existing `#lang`, layout and conventions.
-3. Check every identifier and signature you are not certain of (next section).
+3. Use only APIs that the installed version has.
+4. Check every identifier and signature you are not certain of (next section).
 
 ## Check APIs from a terminal
 
@@ -29,9 +31,11 @@ racket scripts/api.rkt racket/string               # everything it exports
 racket scripts/api.rkt racket/string string-split  # arity, keywords, doc page
 ```
 
-The doc page it prints is a local HTML file; read it for behaviour and
-contracts. Check with `raco pkg show <name>` before depending on a package
-outside the standard distribution, and ask before adding one.
+The first argument may also be a project's `.rkt` file (this runs its top
+level). The doc page it prints is a local HTML file; read it for behaviour and
+contracts. Before depending on a package outside the standard distribution,
+check `raco pkg show <name>` (installed) and `raco pkg catalog-show <name>`
+(available; needs the network), and ask before adding one.
 
 ## Idioms
 
@@ -67,7 +71,8 @@ racket path/to/file.rkt ...     # the entry point, including a failure case
 ```
 
 Put tests in `(module+ test ...)` using `rackunit`. `raco test` on a module
-without tests proves only that it loads. Report which commands you ran and what
+without a `test` submodule just runs its top level, side effects included, and
+proves little. Report which commands you ran and what
 they printed; if you could not run them, say the code is unverified.
 
 ## References

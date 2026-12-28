@@ -12,6 +12,14 @@
 ;;  - `subprocess` does not search PATH: use `find-executable-path`.
 ;;  - A child of your child can hold the pipes open after it exits, so the
 ;;    timeout must cover reading the output too.
+;;
+;; Limits:
+;;  - The process group is killed only while the direct child is still running.
+;;    If it has exited, its background children survive.
+;;  - A program that cannot be executed gives status 1 and a message on stderr,
+;;    not an exception.
+;;  - Output is decoded as UTF-8 (bad bytes are replaced), so copy bytes instead
+;;    for binary data.  Output is kept in memory without a size limit.
 
 (require racket/port)
 
@@ -28,7 +36,7 @@
    void
    (lambda ()
      ;; Shutting the custodian down closes the ports and, with these two
-     ;; parameters, kills the child's whole process group.
+     ;; parameters, kills a still-running child and its process group.
      (parameterize ([current-custodian custodian]
                     [current-subprocess-custodian-mode 'kill]
                     [subprocess-group-enabled #t])
@@ -62,7 +70,7 @@
 
 (module+ test
   (require rackunit)
-  ;; The child is Racket itself, so the tests need nothing else.
+  ;; The child is Racket itself; the last test also needs `sleep` (Unix).
   (define racket (find-executable-path (find-system-path 'exec-file)))
   (define (child code #:timeout [seconds 30] . args)
     (apply run racket #:timeout seconds "-l" "racket/base" "-e" code args))
@@ -84,7 +92,7 @@
     (child (string-append
             "(define-values (p o i e)"
             "  (subprocess (current-output-port) #f (current-error-port)"
-            "              (find-executable-path \"sleep\") \"30\"))")
-           #:timeout 5))
+            "              (find-executable-path \"sleep\") \"4\"))")
+           #:timeout 2))
   (check-true (result-timed-out? orphan))
   (check-true (< (- (current-inexact-milliseconds) start) 15000)))

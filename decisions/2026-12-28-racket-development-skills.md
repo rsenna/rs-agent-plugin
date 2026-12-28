@@ -236,24 +236,24 @@ and interoperability exceptions.
 ## Development skill trial
 
 `skills/racket-development` follows the same rule as the preference: its
-`description` says it must be read before touching Racket code. It was tried on
-one prompt ("write a Racket script that prints the git branch, with a timeout,
-and make sure it works"), one run per harness with and without the skill, in
-fresh project directories.
+`description` says it must be read before touching Racket code. One run per
+cell, in fresh project directories. The Racket prompt asked for a script that
+prints the git branch with a timeout and to make sure it works; the Python
+prompt, run with the skill installed, asked for a script summing a CSV column.
 
-| | Claude Code, Codex, Copilot CLI, Oh My Pi, OpenCode |
-|---|---|
-| Read the skill (Racket task) | 5 of 5 |
-| Read the skill (Python task) | 0 of 5 |
-| Ran `raco` to validate, with the skill | 5 of 5 |
-| Ran `raco` to validate, without it | 0 of 5 |
-| Used the lookup script | 4 of 5 |
-| Script compiled and printed the branch | 5 of 5 with, 5 of 5 without |
+| Harness (model) | Version | Read it: Racket / Python | Ran `raco`: with / without | Used lookup script |
+|---|---|---|---|---|
+| Claude Code (`claude-sonnet-5-6`) | 2.1.358 | yes / no | yes / no | yes |
+| Codex (local default) | 0.180.0 | yes / no | yes / no | yes |
+| Copilot CLI (local default) | 1.0.129 | yes / no | yes / no | no |
+| Oh My Pi (`claude-opus-5-6`, memory off) | 19.8.14 | yes / no | yes / no | yes |
+| OpenCode (`gpt-6.3-astra`) | 2.5.1 | yes / no | yes / no | yes |
 
-Oh My Pi ran with memory off. User-level configuration was not isolated (except
-Claude Code, limited to project settings), and memory was not checked for Claude
-Code, Codex or Copilot CLI. The task was too easy to show a difference in code
-correctness.
+The script compiled and printed the branch in all ten Racket runs, so the task
+was too easy to show a difference in correctness. User-level configuration was
+not isolated (except Claude Code, limited to project settings), and memory was
+not checked for Claude Code, Codex or Copilot CLI. The trial used the skill
+before review fixes to its description, lookup script and reference.
 
 ## Reference format
 
