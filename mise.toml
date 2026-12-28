@@ -2,3 +2,6 @@
 node = "22.24.0"
 python = "3.13.18"
 uv = "0.13.17"
+# mise ships Minimal Racket; the post-install step adds the full distribution
+# (rackunit and the documentation that the racket-development skill looks up).
+racket = { version = "9.3", postinstall = "raco pkg install --batch --auto --skip-installed --scope installation main-distribution" }

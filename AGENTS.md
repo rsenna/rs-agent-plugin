@@ -51,7 +51,7 @@ Run these before every push:
 3. `mise exec -- uv run --locked graphify update .` — refresh the committed graph artifacts (`graphify-out/graph.json`, `graphify-out/GRAPH_REPORT.md`) using the `graphifyy` version locked in `uv.lock`.
    - If doc-only changes skipped topology updates, the tool reports that it left the outputs untouched; commit the log-friendly message alongside source edits.
    - **Check `graphify-out/GRAPH_REPORT.md`'s title line (`head -1`).** `graphify` names it after the real (symlink-resolved) working-directory basename, which under this repo's worktree-per-branch workflow (see "Worktrees, not the shared checkout" in the `pull-request-process` skill) is always the branch/worktree directory name, never `rs-agent-plugin`. If it's wrong, hand-correct just that one line to `# Graph Report - rs-agent-plugin  (<date graphify printed>)` before committing — always fix it, every time it's touched; don't leave it wrong and tell reviewers it's a known limitation (that produced an inconsistent "won't fix on one PR, hand-fixed on the next" result in practice — see PR #34 vs #35).
-4. `find skills -name '*.rkt' -print0 | xargs -0 raco make` and `find skills -name '*.rkt' -print0 | xargs -0 raco test` — compile and test Racket sources. Needs a full Racket distribution on `PATH` (tested with 9.3; not Minimal Racket), installed separately from the `mise` tools, for example from [download.racket-lang.org](https://download.racket-lang.org/).
+4. `find skills -name '*.rkt' -print0 | xargs -0 mise exec -- raco make` and `find skills -name '*.rkt' -print0 | xargs -0 mise exec -- raco test` — compile and test Racket sources with the full Racket distribution pinned in `mise.toml`; see Installation below.
 
 If a new language/tooling shows up, extend this list rather than skipping the gate.
 
@@ -103,12 +103,15 @@ back up any matching skills before syncing; continue only if replacement is
 acceptable.
 
 ```bash
-mise install node python uv
-# Racket is needed for the quality gate; see "Quality Gate" above.
+mise install node python uv racket
 mise exec -- npm ci --ignore-scripts
 mise exec -- uv sync --locked
 mise exec -- ./node_modules/.bin/skills sync --frozen-lockfile --no-gitignore -y
 ```
+
+Installing Racket takes several minutes and about 1 GB: `mise` provides Minimal
+Racket, and a post-install step adds the full distribution. If that step fails,
+rerun it with `mise install --force racket`.
 
 `.python-version` and `mise.toml` pin the same Python interpreter. Select agent
 targets with `-a <agent>` if auto-detection is unsuitable. Generated links for
