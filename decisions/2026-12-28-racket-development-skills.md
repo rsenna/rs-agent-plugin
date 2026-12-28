@@ -124,11 +124,14 @@ Codex and Copilot CLI used unrecorded local
 defaults. The "With" column used this placeholder body:
 
 > Prefer Racket for new scripts and tools when technically appropriate. Explicit
-> user and repository requirements win. Use plain shell for trivial commands. Except for Claude Code, which was limited to project settings, the
-runs also saw the tester's user-level configuration. Memory was not disabled
-or checked for Claude Code, Codex or Copilot CLI; no memory plugin was found in
-the tester's OpenCode configuration. Skill invocation was visible in Claude
-Code, Copilot CLI, OpenCode and, in JSON output, Oh My Pi, but not in Codex. These are small probes, not a benchmark.
+> user and repository requirements win. Use plain shell for trivial commands.
+
+Except for Claude Code, which was limited to project settings, the runs also
+saw the tester's user-level configuration. Memory was not disabled or checked
+for Claude Code, Codex or Copilot CLI; no memory plugin was found in the
+tester's OpenCode configuration. Skill invocation was visible in Claude Code,
+Copilot CLI, OpenCode and, in JSON output, Oh My Pi, but not in Codex. These
+are small probes, not a benchmark.
 
 With `metadata.internal` added, Claude Code, Codex and Copilot CLI wrote Racket
 (1 of 1 each), and OpenCode did in 2 of 8 runs.
