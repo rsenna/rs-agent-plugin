@@ -26,11 +26,28 @@ initial_ref="$(git symbolic-ref --quiet HEAD)" || fail "detached HEAD requires m
 initial_head="$(git rev-parse --verify HEAD)" || fail "cannot inspect current HEAD"
 
 check_tracked_contents() (
-  local temp_dir index_status
+  local temp_dir index_status autocrlf config_status path attribute value
+  if autocrlf="$(git config --get core.autocrlf)"; then
+    autocrlf="$(printf '%s' "$autocrlf" | tr '[:upper:]' '[:lower:]')"
+    case "$autocrlf" in
+      false|no|off|0) ;;
+      *) fail "core.autocrlf requires manual review before restoration" ;;
+    esac
+  else
+    config_status=$?
+    [[ "$config_status" -eq 1 ]] || fail "cannot inspect core.autocrlf"
+  fi
   temp_dir="$(mktemp -d "$git_dir/restore-check.XXXXXXXX")" || fail "cannot create temporary index directory"
-  trap 'rm -f -- "$temp_dir/index" "$temp_dir/index.lock"; rmdir -- "$temp_dir"' EXIT
+  trap 'rm -f -- "$temp_dir/index" "$temp_dir/index.lock" "$temp_dir/paths" "$temp_dir/attributes"; rmdir -- "$temp_dir"' EXIT
   GIT_INDEX_FILE="$temp_dir/index" git -c core.splitIndex=false -c core.ignoreStat=false read-tree HEAD ||
     fail "cannot create temporary index"
+  GIT_INDEX_FILE="$temp_dir/index" git ls-files -z > "$temp_dir/paths" ||
+    fail "cannot inspect tracked paths"
+  git check-attr -z --stdin text eol filter ident working-tree-encoding < "$temp_dir/paths" > "$temp_dir/attributes" ||
+    fail "cannot inspect tracked file attributes"
+  while IFS= read -r -d '' path && IFS= read -r -d '' attribute && IFS= read -r -d '' value; do
+    [[ "$value" == unspecified ]] || fail "tracked file attributes require manual review before restoration ($attribute on $path)"
+  done < "$temp_dir/attributes"
   if GIT_INDEX_FILE="$temp_dir/index" git -c core.splitIndex=false -c core.ignoreStat=false -c core.fsmonitor=false \
       -c core.fileMode=true -c core.trustctime=true -c core.checkStat=default update-index --refresh >/dev/null; then
     :

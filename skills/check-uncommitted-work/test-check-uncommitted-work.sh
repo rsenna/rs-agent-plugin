@@ -271,6 +271,38 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# An LF-only edit to a CRLF checkout can be invisible after Git normalization.
+init_restore_guard restore-normalized-content
+git -C "$guard_repo" config core.autocrlf true
+git -C "$guard_repo" switch -qc temporary-side
+printf 'side\n' > "$guard_repo/base.txt"
+git -C "$guard_repo" commit -qam side
+git -C "$guard_repo" switch -q old-task
+fixture_status="$(git -C "$guard_repo" status --porcelain)"
+[[ -z "$fixture_status" ]] || fail "CRLF fixture is not clean: $fixture_status"
+printf 'base\n' > "$guard_repo/base.txt"
+git -C "$guard_repo" add base.txt
+[[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "normalized edit is not hidden"
+printf 'upstream\n' > "$guard_upstream/base.txt"
+git -C "$guard_upstream" commit -qam upstream
+git -C "$guard_upstream" push -q origin main
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted hidden normalized content"
+fi
+assert_contains "$out" "autocrlf"
+[[ "$(cat "$guard_repo/base.txt")" == base ]] || fail "restoration lost normalized edit"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with normalized edit"
+
+# Configured clean filters also require manual review, even when status is clean.
+init_restore_guard restore-clean-filter
+printf 'base.txt filter=example\n' > "$guard_repo/.git/info/attributes"
+git -C "$guard_repo" config filter.example.clean cat
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted a configured clean filter"
+fi
+assert_contains "$out" "attributes"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with clean filter"
+
 # A same-size edit with preserved mtime must not be hidden by reduced stat checks.
 init_restore_guard restore-stat-cache
 touch -t 202001010000 "$guard_repo/base.txt"
