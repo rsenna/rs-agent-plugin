@@ -271,6 +271,19 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# Restoration must not launch automatic maintenance that could expire recovery history.
+init_restore_guard restore-no-maintenance
+printf 'upstream\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+git -C "$guard_upstream" push -q origin main
+trace="$TMP_ROOT/restore-maintenance.trace"
+out="$(cd "$guard_repo" && GIT_TRACE="$trace" "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"
+assert_contains "$out" "restored main"
+if grep -q 'maintenance run --auto' "$trace"; then
+  fail "restoration launched automatic maintenance"
+fi
+
 # Fetch must not prune or overwrite local tags when pruning is configured.
 init_restore_guard restore-tag-pruning
 git -C "$guard_repo" tag local-only
@@ -387,7 +400,11 @@ mkdir -p "$wrapper_dir"
 cat > "$wrapper_dir/git" <<'GIT'
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ "${1:-}" == "$TEST_INJECT_AT" ]]; then
+action="${1:-}"
+if [[ "$action" == -c && "${2:-}" == maintenance.auto=false && "${3:-}" == merge ]]; then
+  action=merge
+fi
+if [[ "$action" == "$TEST_INJECT_AT" ]]; then
   mkdir -p "$(dirname "$TEST_INJECT_FILE")"
   printf 'concurrent user work\n' > "$TEST_INJECT_FILE"
 fi
@@ -396,7 +413,7 @@ if [[ "${1:-}" == fetch && -n "${TEST_ADVANCE_REMOTE:-}" ]]; then
   "$TEST_REAL_GIT" --git-dir="$TEST_ADVANCE_REMOTE" update-ref refs/heads/main "$TEST_ADVANCE_OID"
   exit
 fi
-if [[ "${1:-}" == "${TEST_ADVANCE_AT:-}" && -n "${TEST_ADVANCE_LATE_REMOTE:-}" ]]; then
+if [[ "$action" == "${TEST_ADVANCE_AT:-}" && -n "${TEST_ADVANCE_LATE_REMOTE:-}" ]]; then
   "$TEST_REAL_GIT" "$@"
   "$TEST_REAL_GIT" --git-dir="$TEST_ADVANCE_LATE_REMOTE" update-ref refs/heads/main "$TEST_ADVANCE_OID"
   exit

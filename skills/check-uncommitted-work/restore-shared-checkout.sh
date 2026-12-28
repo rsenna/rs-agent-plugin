@@ -84,7 +84,7 @@ remote_default="$(awk '$1 == "ref:" && $3 == "HEAD" { print $2 }' <<< "$remote_i
   fail "remote default branch is unavailable or differs from origin/HEAD; review and update origin/HEAD"
 remote_head_oid="$(awk '$2 == "HEAD" && $1 != "ref:" { print $1 }' <<< "$remote_info")"
 [[ "$remote_head_oid" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || fail "remote default branch has an invalid commit ID"
-git fetch --no-tags --no-prune --no-prune-tags --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
+git fetch --no-tags --no-prune --no-prune-tags --no-auto-maintenance --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
   fail "cannot fetch the advertised default-branch commit"
 remote_after_fetch="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
 [[ "$remote_after_fetch" == "$remote_info" ]] ||
@@ -113,7 +113,7 @@ check_checkout
   fail "$default_branch changed during restoration; review it manually"
 remote_before_merge="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
 [[ "$remote_before_merge" == "$remote_info" ]] || fail "remote default branch changed before fast-forward; review and retry"
-git merge --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
+git -c maintenance.auto=false merge --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
   fail "cannot fast-forward $default_branch"
 [[ "$(git symbolic-ref --quiet HEAD)" == "$local_ref" && "$(git rev-parse HEAD)" == "$remote_head_oid" ]] ||
   fail "$default_branch changed during restoration; review the checkout manually"
