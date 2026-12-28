@@ -1,7 +1,7 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 57 files · ~51,381 words
+- 57 files · ~51,468 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c639927a`
+- Built from commit: `2758bdf9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
