@@ -32,7 +32,7 @@ Preference results):
 ```bash
 bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -p   # this project
 bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -g   # global
-bunx skills remove racket-preferred                                   # add -g for global
+bunx skills remove racket-preferred -p                                # -g for global
 ```
 
 Keep `-p` for a project install: without it, an interactive terminal asks for a

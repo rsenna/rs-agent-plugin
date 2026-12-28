@@ -4,7 +4,10 @@ Opt-in preference for choosing Racket for new scripts and tools. The policy is
 [`SKILL.md`](SKILL.md). It lives outside `skills/` so a bulk install does not
 activate it.
 
-Before installing, run `bunx skills list` (add `-g` for global). The CLI
+Every command below names its scope, `-p` (this project) or `-g` (global),
+because a CLI configured with `scope: global` otherwise defaults to global.
+
+Before installing, run `bunx skills list -p` (or `-g`). The CLI
 replaces a skill already named `racket-preferred`, whatever its source, and
 `remove` deletes by name.
 
@@ -13,8 +16,10 @@ replaces a skill already named `racket-preferred`, whatever its source, and
 bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -p
 # every project
 bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -g
-# remove (add -g for a global install)
-bunx skills remove racket-preferred
+# remove from this project
+bunx skills remove racket-preferred -p
+# remove a global install
+bunx skills remove racket-preferred -g
 ```
 
 **Codex needs one more step.** Codex 0.180.0 shows the model skill names
@@ -34,8 +39,8 @@ is on `main`; the tests used a local copy.
 
 **Update `racket-development` too.** A copy installed before this preference
 existed has wording that makes OpenCode ignore it. Refresh it with
-`bunx skills add rsenna/rs-agent-plugin --skill racket-development` (add `-g`
-for global). A copy linked by the Python recipe updates with `git pull`.
+`bunx skills add rsenna/rs-agent-plugin --skill racket-development -p` (use
+`-g` instead of `-p` for a global copy). A copy linked by the Python recipe updates with `git pull`.
 
 **Inside a clone of this repository,** add `--no-lockfile`, so the install does
 not change the committed `skills-lock.json` and fail the integrity check.
