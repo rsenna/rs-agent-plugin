@@ -1,0 +1,25 @@
+AGENTS.md
+  s_566fde27574ecb::t_fde480e7cfaec4 54,106,112-115
+graphify-out/GRAPH_REPORT.md
+  s_566fde27574ecb::t_ab4cec6140ef2b 4,14
+graphify-out/graph.json
+  s_566fde27574ecb::t_774557c7a29969 1
+mise.toml
+  s_566fde27574ecb::t_3dc48bba319e38 5-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d8a430600753e92676b87cbb8bf287f653734d11",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
