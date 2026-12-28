@@ -1,0 +1,14 @@
+mise.toml
+  h_b46b961c39333a 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b46a2931c1cec3d5c4744c9d6f586f4622f8b581",
+  "prompts": {},
+  "humans": {
+    "h_b46b961c39333a": {
+      "author": "Roger Senna [mac] <rs3nn42@gmail.com>"
+    }
+  }
+}
