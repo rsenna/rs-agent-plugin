@@ -162,8 +162,9 @@ With `metadata.internal` added, Claude Code, Codex and Copilot CLI wrote Racket
 The memory was simulated by appending a recall block to the system prompt, with
 memory off. This is not the same position as a real recall.
 
-In the table, "Changed" is the body without escape clauses in the first row and
-the mandatory-read description in the others.
+In the table, "Changed" means: in the first row, the body without escape
+clauses; in the second and third, the mandatory-read description; in the fourth,
+only the precedence rule, with the placeholder skill unchanged.
 
 A draft combining both changes was tried. It is **not** the final text: it lacks
 `metadata.internal` and does not yet meet the wording requirements below.
