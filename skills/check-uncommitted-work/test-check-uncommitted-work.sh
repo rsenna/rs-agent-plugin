@@ -271,6 +271,44 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# Fetch must not prune or overwrite local tags when pruning is configured.
+init_restore_guard restore-tag-pruning
+git -C "$guard_repo" tag local-only
+git -C "$guard_repo" tag shared-name
+printf 'tagged upstream\n' > "$guard_upstream/tagged.txt"
+git -C "$guard_upstream" add tagged.txt
+git -C "$guard_upstream" commit -qm tagged
+git -C "$guard_upstream" tag shared-name
+git -C "$guard_upstream" push -q origin main refs/tags/shared-name
+git -C "$guard_repo" config fetch.prune true
+git -C "$guard_repo" config fetch.pruneTags true
+tag_before="$(git -C "$guard_repo" rev-parse refs/tags/local-only)"
+shared_tag_before="$(git -C "$guard_repo" rev-parse refs/tags/shared-name)"
+out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"
+assert_contains "$out" "restored main"
+[[ "$(git -C "$guard_repo" rev-parse --verify refs/tags/local-only)" == "$tag_before" ]] ||
+  fail "restoration pruned or changed a local tag"
+[[ "$(git -C "$guard_repo" rev-parse --verify refs/tags/shared-name)" == "$shared_tag_before" ]] ||
+  fail "restoration overwrote a local tag"
+
+# Replacement refs and grafts can falsify ancestry and require manual review.
+for kind in replacement graft; do
+  init_restore_guard "restore-$kind"
+  if [[ "$kind" == replacement ]]; then
+    git -C "$guard_repo" commit -q --allow-empty -m other
+    git -C "$guard_repo" replace HEAD^ HEAD
+    git -C "$guard_repo" update-ref refs/heads/old-task HEAD^
+  else
+    mkdir -p "$guard_repo/.git/info"
+    git -C "$guard_repo" rev-parse HEAD > "$guard_repo/.git/info/grafts"
+  fi
+  if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted $kind metadata"
+  fi
+  assert_contains "$out" "$kind"
+  [[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with $kind metadata"
+done
+
 # Git environment overrides must not redirect the index or checkout being inspected.
 init_restore_guard restore-git-environment
 alternate_index="$TMP_ROOT/alternate-index"

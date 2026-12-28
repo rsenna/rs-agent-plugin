@@ -26,7 +26,12 @@ initial_ref="$(git symbolic-ref --quiet HEAD)" || fail "detached HEAD requires m
 initial_head="$(git rev-parse --verify HEAD)" || fail "cannot inspect current HEAD"
 
 check_checkout() {
-  local name path ref_status index_flags resolve_undo status nested_git empty_dirs submodules
+  local name path ref_status replacement_refs index_flags resolve_undo status nested_git empty_dirs submodules
+  replacement_refs="$(git for-each-ref --format='%(refname)' refs/replace/)" ||
+    fail "cannot inspect replacement refs"
+  [[ -z "$replacement_refs" ]] || fail "replacement refs require manual review before restoration"
+  path="$(git rev-parse --git-path info/grafts)" || fail "cannot inspect graft metadata"
+  [[ ! -e "$path" && ! -L "$path" ]] || fail "graft metadata requires manual review before restoration"
   for name in ORIG_HEAD MERGE_HEAD MERGE_MSG MERGE_MODE MERGE_AUTOSTASH AUTO_MERGE \
     CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD rebase-apply rebase-merge sequencer \
     BISECT_LOG BISECT_START BISECT_NAMES BISECT_TERMS BISECT_EXPECTED_REV SQUASH_MSG; do
@@ -79,7 +84,7 @@ remote_default="$(awk '$1 == "ref:" && $3 == "HEAD" { print $2 }' <<< "$remote_i
   fail "remote default branch is unavailable or differs from origin/HEAD; review and update origin/HEAD"
 remote_head_oid="$(awk '$2 == "HEAD" && $1 != "ref:" { print $1 }' <<< "$remote_info")"
 [[ "$remote_head_oid" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || fail "remote default branch has an invalid commit ID"
-git fetch --no-tags --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
+git fetch --no-tags --no-prune --no-prune-tags --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
   fail "cannot fetch the advertised default-branch commit"
 remote_after_fetch="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
 [[ "$remote_after_fetch" == "$remote_info" ]] ||
