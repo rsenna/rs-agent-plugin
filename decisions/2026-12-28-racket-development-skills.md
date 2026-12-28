@@ -1,6 +1,7 @@
 # Racket development expertise and opt-in preference
 
-Issue: #44. Status: accepted design; the skill and the preference are not implemented yet.
+Issue: #44. Status: accepted design; the development skill exists, the preference is
+not implemented yet.
 
 ## Motivation
 
@@ -231,6 +232,29 @@ and interoperability exceptions.
   activation.
 - Existing installation routes keep working and need no new tooling.
 - Harness adherence has to be evaluated rather than assumed.
+
+## Development skill trial
+
+`skills/racket-development` follows the same rule as the preference: its
+`description` says it must be read before touching Racket code. One run per
+cell, in fresh project directories. The Racket prompt asked for a script that
+prints the git branch with a timeout and to make sure it works; the Python
+prompt, run with the skill installed, asked for a script summing a CSV column.
+
+| Harness (model) | Version | Read it: Racket / Python | Ran `raco`: with / without | Used lookup script |
+|---|---|---|---|---|
+| Claude Code (`claude-sonnet-5-6`) | 2.1.358 | yes / no | yes / no | yes |
+| Codex (local default) | 0.180.0 | yes / no | yes / no | yes |
+| Copilot CLI (local default) | 1.0.129 | yes / no | yes / no | no |
+| Oh My Pi (`claude-opus-5-6`, memory off) | 19.8.14 | yes / no | yes / no | yes |
+| OpenCode (`gpt-6.3-astra`) | 2.5.1 | yes / no | yes / no | yes |
+
+The script compiled and printed the branch in all ten Racket runs (five with
+the skill, five without), so the task
+was too easy to show a difference in correctness. User-level configuration was
+not isolated (except Claude Code, limited to project settings), and memory was
+not checked for Claude Code, Codex or Copilot CLI. The trial used the skill
+before review fixes to its description, lookup script and reference.
 
 ## Reference format
 

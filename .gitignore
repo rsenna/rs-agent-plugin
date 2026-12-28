@@ -30,3 +30,6 @@ graphify-out/*
 
 # local mise toml
 mise.local.toml
+
+# Racket build output
+compiled/
