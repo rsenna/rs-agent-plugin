@@ -1,0 +1,31 @@
+decisions/2026-12-28-racket-development-skills.md
+  s_566fde27574ecb::t_dad937f190adeb 3-4,198-200,260-298
+graphify-out/GRAPH_REPORT.md
+  s_566fde27574ecb::t_09854aa8e97b29 4,9,14,31,92,134-136,203-204,216,219-220,228,235
+graphify-out/graph.json
+  s_566fde27574ecb::t_0a3cc36fbac3a1 1
+policies/racket-preferred/SKILL.md
+  s_566fde27574ecb::t_82cb8b73918fd8 1-37
+tasks/issue-44-introduce-racket-development-skills-and-opt-in.md
+  s_566fde27574ecb::t_45ff4ad346f5bc 15
+policies/racket-preferred/README.md
+  s_566fde27574ecb::t_3ce4b2c8388892 3-5,7-28
+skills/racket-development/SKILL.md
+  s_566fde27574ecb::t_f323d857d19a70 8,16,18-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6ae209017828aa251a5d631dd1621371835b83d8",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
