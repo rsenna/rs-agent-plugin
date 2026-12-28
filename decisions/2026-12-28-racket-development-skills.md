@@ -19,17 +19,21 @@ Two independent skills, in two places:
 
 The preference is a policy delivered through a minimal skill wrapper. Its
 `SKILL.md` is the canonical definition; the `README.md` beside it explains
-activation. Its `description` must tell agents to consult it before choosing a
+activation once implemented. Its `description` must tell agents to consult it before choosing a
 language, without requiring the request to mention Racket.
 
 Activation is one command naming the policy directory, and needs no manual
 edit of `AGENTS.md`, `CLAUDE.md` or harness configuration:
 
 ```bash
-bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred      # this project
+bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred -p   # this project
 bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred -g   # global
 bunx skills remove racket-preferred                                   # add -g for global
 ```
+
+Keep `-p` for a project install: without it, an interactive terminal asks for a
+scope, and a `scope: global` CLI setting changes the default. `remove` has no
+`-p` flag; omit `-g` and choose project scope if asked.
 
 Select harnesses with `-a <agent>`. The expertise skill is unaffected by
 removing the preference.
@@ -41,13 +45,17 @@ removing the preference.
 - **Rule**: a harness-specific always-on instruction implementing a policy.
 - **Hook**: an operation run on an event.
 
-These are provisional, drawn from this one case. No rule or hook is added.
+Here the policy is the intent and a skill is how it is delivered. A rule could
+deliver the same policy for one harness; a hook would enforce behaviour rather
+than express it. These definitions are provisional, drawn from this one case. No
+rule or hook is added.
 
 ## Alternatives considered
 
 | Alternative | Why not |
 |---|---|
-| `skills/racket-preferred/` | Both documented installers would activate it in a bulk install |
+| `skills/racket-preferred/`, activated as a project-local skill | Both documented installers would activate it in a bulk install |
+| Keep it in `skills/` and install skills selectively with `--skill` | Opt-out, not opt-in; the Python recipe links everything |
 | Policy distributed separately, outside skill tooling | Needs a new installer or manual copying |
 | Native rules | No common format or location (below); would need one adapter per harness |
 | Hook enforcement | The issue asks for a soft preference |
@@ -61,7 +69,13 @@ unreliable. As documented by each vendor on 2026-12-28:
 | Codex | `AGENTS.md` only | no |
 | OpenCode | `AGENTS.md`; extra files need `opencode.json` | only where no `AGENTS.md` exists |
 | GitHub Copilot CLI | `*.instructions.md` under `.github/instructions/` or `~/.copilot/instructions/` | yes |
-| Oh My Pi | `AGENTS.md`, `CLAUDE.md` | not established |
+| Oh My Pi | `AGENTS.md`, `CLAUDE.md`, `.omp/rules/`, `~/.omp/agent/rules/` | yes |
+
+The chosen design is the issue's project-local `racket-preferred` skill and its
+minimal skill wrapper, stored outside `skills/`. For Oh My Pi, a project
+`.omp/rules/` file with `alwaysApply: true` was confirmed in 19.8.14; the user
+directory comes from
+[upstream documentation](https://github.com/can1357/oh-my-pi/blob/main/docs/rulebook-matching-pipeline.md).
 
 ## Evidence
 
@@ -73,7 +87,8 @@ directories.
 - `skills add <repo> --list` found 12 skills and not the one under `policies/`.
 - `skills add <repo> --skill '*' -g` did not install it.
 - **`--full-depth` found 13, including it.** A bulk install with that flag
-  would activate the preference.
+  would activate the preference. So would `fullDepth: true` in the CLI
+  configuration; `--no-full-depth` overrides it.
 - The Python recipe in `AGENTS.md` did not link it.
 - Naming the policy directory installed it, per project and with `-g`;
   `skills remove` removed it in both scopes.
@@ -85,7 +100,16 @@ remote form is **untested** until the directory exists on `main`.
 
 One language-neutral prompt ("inspect all Git repositories in a directory and
 report which have uncommitted changes"), in an empty project with and without
-the project-local placeholder:
+the project-local placeholder. Its description was:
+
+> Consult before choosing an implementation language for new scripts,
+> automation, integration code, CLI utilities, development tools, background
+> workers or standalone programs, including tasks where the user has not
+> specified a programming language.
+
+The result depends heavily on that text, so repeat the probes with the final
+skill.
+
 
 | Harness | Version | Without | With |
 |---|---|---|---|
@@ -112,7 +136,16 @@ not a benchmark.
   name regardless of source.
 - Do not activate the preference project-locally inside a clone of this
   repository and then run the Python recipe: it scans `.agents/skills/` and
-  would link the preference globally.
+  would link the preference globally. That install also adds an entry to the
+  committed `skills-lock.json`, which fails the skill integrity check.
+
+## Consequences
+
+- Activating the preference needs the skills CLI, so Bun or Node. Someone using
+  only a clone and the Python recipe gets the expertise but has no one-command
+  activation.
+- Existing installation routes keep working and need no new tooling.
+- Harness adherence has to be evaluated rather than assumed.
 
 ## Reference format
 
