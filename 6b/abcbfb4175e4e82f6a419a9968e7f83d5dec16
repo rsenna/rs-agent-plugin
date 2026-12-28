@@ -1,0 +1,21 @@
+AGENTS.md
+  s_566fde27574ecb::t_d8c944460a4616 54
+skills/racket-development/SKILL.md
+  s_566fde27574ecb::t_8747b98f9fbac6 32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6babcbfb4175e4e82f6a419a9968e7f83d5dec16",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
