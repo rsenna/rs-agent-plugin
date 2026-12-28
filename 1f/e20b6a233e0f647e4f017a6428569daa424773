@@ -1,0 +1,19 @@
+tasks/issue-44-introduce-racket-development-skills-and-opt-in.md
+  s_566fde27574ecb::t_6a3b9b9707f0b2 7-9,12-13,16-17,22,26-28,31-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "1fe20b6a233e0f647e4f017a6428569daa424773",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Roger Senna [mac] <rs3nn42@gmail.com>"
+    }
+  }
+}
