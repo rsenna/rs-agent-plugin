@@ -4,29 +4,31 @@
 
 Dependency order: Task 1 establishes the evidence-based design; Tasks 2 and 3 implement independent capabilities; Task 4 documents and verifies installation; Task 5 evaluates behavior and completes the privacy/acceptance review. Do not add a dependency or change CI/secrets without maintainer approval.
 
-After every `graphify update .`, check `head -1 graphify-out/GRAPH_REPORT.md`; if needed, hand-correct only that line to `# Graph Report - rs-agent-plugin  (<date graphify printed>)` and commit refreshed graph artifacts.
+**Quality gate:** every "quality gate" below means all steps under "Quality Gate" in `AGENTS.md`, as written at the time of the run, including the `graphify-out/GRAPH_REPORT.md` title check.
+
+**Delivery:** one PR per task, following `fix-mapped-issue`. This departs from the issue's "single focused PR" definition of done, by maintainer decision. Each task branches from `main` once its dependencies are merged.
 
 - [ ] **1 — Evaluate activation options and record the architecture**
-  - Acceptance: compare the existing policy stub, both documented installers, and native skill/rule discovery across the target harnesses; choose a minimal approach that keeps Racket expertise separate from the opt-in preference and documents verified limits in an ADR.
-  - Verify: support claims are evidence-backed and all issue constraints are addressed; run `find skills -name '*.sh' -print0 | xargs -0 shellcheck` and `graphify update .`.
+  - Acceptance: compare the existing policy stub, both documented installers, and native skill/rule discovery across the target harnesses; choose a minimal approach that keeps Racket expertise separate from the opt-in preference and documents verified limits in an ADR. The preference must be placed where no ordinary bulk install picks it up: not under `skills/` or `.agents/skills/` (both scanned by the Python recipe), and nowhere `bunx skills add --skill '*'` discovers it.
+  - Verify: support claims are evidence-backed and all issue constraints are addressed; in isolated temporary environments, run both documented installers against a placeholder at the chosen location and confirm neither installs it; run the quality gate.
   - Files: `decisions/YYYY-MM-DD-racket-development-skills.md`, `policies/racket-preferred/README.md`
 - [ ] **2 — Add Racket development guidance and an executable reference**
-  - Acceptance: add a discoverable, concise `racket-development` skill, reference authoring guide, and one original standalone example with assertions; the expertise does not imply a language preference.
-  - Verify: validate APIs against Racket documentation/version; run `raco make`, `raco test`, and the example, plus `find skills -name '*.sh' -print0 | xargs -0 shellcheck` and `graphify update .`.
+  - Acceptance: add a discoverable, concise `racket-development` skill, reference authoring guide, and one original standalone example with assertions; the expertise does not imply a language preference. The skill conforms to the [Agent Skills specification](https://agentskills.io/specification).
+  - Verify: validate APIs against Racket documentation/version; run `raco make`, `raco test`, and the example, plus the quality gate.
   - Files: `skills/racket-development/SKILL.md`, `skills/racket-development/references/`
   - Depends on: Task 1
 - [ ] **3 — Implement an independently selectable Racket preference** 🔒ask-first
   - Acceptance: implement the chosen preference so it can be enabled globally or per project, is discoverable before language selection, remains opt-in under bulk skill installation, and can be removed without removing Racket expertise or affecting other projects. Prefer Racket only for technically appropriate new work; allow trivial shell commands, preserve existing application languages, follow user/repository requirements, avoid preference-only rewrites, consult the development skill when available, and explain substantial departures. Pause for approval before adding dependencies or changing CI/secrets.
-  - Verify: demonstrate isolated global/project-local activation and removal without editing actual operator configuration; run `find skills -name '*.sh' -print0 | xargs -0 shellcheck` and `graphify update .`.
+  - Verify: demonstrate isolated global/project-local activation and removal without editing actual operator configuration, and confirm that a bulk install through each installer leaves the preference inactive; run the quality gate.
   - Files: `policies/racket-preferred/`, selected skill/rule artifacts
   - Depends on: Task 1
 - [ ] **4 — Document installation, activation, and removal**
-  - Acceptance: update the README with tested copy-paste instructions for each capability alone or together, global and project-local preference, removal, installer compatibility, and discovery limitations.
-  - Verify: test documented flows in isolated temporary environments; confirm existing installation paths still work and no unrelated configuration is changed; run `find skills -name '*.sh' -print0 | xargs -0 shellcheck` and `graphify update .`.
-  - Files: `README.md`, relevant skill/policy documentation
+  - Acceptance: add to the README tested copy-paste instructions for each capability alone or together, global and project-local preference, removal, and discovery limitations; keep installer mechanics and compatibility in `AGENTS.md#installation`, linked from the README.
+  - Verify: test documented flows in isolated temporary environments; confirm existing installation paths still work and no unrelated configuration is changed; run the quality gate.
+  - Files: `README.md`, `AGENTS.md`, relevant skill/policy documentation
   - Depends on: Tasks 2 and 3
 - [ ] **5 — Record behavioral evaluations and complete acceptance review**
-  - Acceptance: add reusable language-selection prompts and initial results for six configurations: neither capability; global expertise only; local preference only; both local; global expertise plus preference in another project; both global. Record harness/model, scope, discovery, invocation, selected language, and compile/test results; exercise at least one harness end-to-end, note other harness limitations, and privacy-review public/generated artifacts.
-  - Verify: confirm issue acceptance criteria, installation behavior, and privacy constraints; run applicable Racket checks, `find skills -name '*.sh' -print0 | xargs -0 shellcheck`, and `graphify update .`.
+  - Acceptance: add reusable language-selection prompts, including at least the ten in the issue's evaluation table with their expected behaviour, and initial results for six configurations: neither capability; global expertise only; local preference only; both local; global expertise plus preference in another project; both global. Record harness/model, scope, discovery, invocation, selected language, and compile/test results; exercise at least one harness end-to-end, note other harness limitations, and privacy-review public/generated artifacts.
+  - Verify: confirm issue acceptance criteria, installation behavior, and privacy constraints; run applicable Racket checks and the quality gate.
   - Files: evaluation prompts/results, affected generated artifacts
   - Depends on: Tasks 2–4
