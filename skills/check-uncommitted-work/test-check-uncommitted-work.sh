@@ -293,15 +293,17 @@ assert_contains "$out" "autocrlf"
 [[ "$(cat "$guard_repo/base.txt")" == base ]] || fail "restoration lost normalized edit"
 [[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with normalized edit"
 
-# Configured clean filters also require manual review, even when status is clean.
-init_restore_guard restore-clean-filter
-printf 'base.txt filter=example\n' > "$guard_repo/.git/info/attributes"
-git -C "$guard_repo" config filter.example.clean cat
-if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
-  fail "restoration accepted a configured clean filter"
-fi
-assert_contains "$out" "attributes"
-[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with clean filter"
+# Configured clean filters, including one literally named unspecified, require review.
+for filter in example unspecified; do
+  init_restore_guard "restore-clean-filter-$filter"
+  printf 'base.txt filter=%s\n' "$filter" > "$guard_repo/.git/info/attributes"
+  git -C "$guard_repo" config "filter.$filter.clean" cat
+  if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted clean filter $filter"
+  fi
+  assert_contains "$out" "attributes"
+  [[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with clean filter"
+done
 
 # A same-size edit with preserved mtime must not be hidden by reduced stat checks.
 init_restore_guard restore-stat-cache

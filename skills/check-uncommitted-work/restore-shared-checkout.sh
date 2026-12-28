@@ -43,10 +43,13 @@ check_tracked_contents() (
     fail "cannot create temporary index"
   GIT_INDEX_FILE="$temp_dir/index" git ls-files -z > "$temp_dir/paths" ||
     fail "cannot inspect tracked paths"
-  git check-attr -z --stdin text eol filter ident working-tree-encoding < "$temp_dir/paths" > "$temp_dir/attributes" ||
+  git check-attr -z --stdin --all < "$temp_dir/paths" > "$temp_dir/attributes" ||
     fail "cannot inspect tracked file attributes"
   while IFS= read -r -d '' path && IFS= read -r -d '' attribute && IFS= read -r -d '' value; do
-    [[ "$value" == unspecified ]] || fail "tracked file attributes require manual review before restoration ($attribute on $path)"
+    case "$attribute" in
+      text|eol|filter|ident|working-tree-encoding)
+        fail "tracked file attributes require manual review before restoration ($attribute=$value on $path)" ;;
+    esac
   done < "$temp_dir/attributes"
   if GIT_INDEX_FILE="$temp_dir/index" git -c core.splitIndex=false -c core.ignoreStat=false -c core.fsmonitor=false \
       -c core.fileMode=true -c core.trustctime=true -c core.checkStat=default update-index --refresh >/dev/null; then
