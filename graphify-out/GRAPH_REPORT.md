@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 57 files · ~51,481 words
+- 59 files · ~52,315 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
+- Unclassified: 16 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 480 nodes · 575 edges · 51 communities (32 shown, 19 thin omitted)
+- 492 nodes · 585 edges · 53 communities (33 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a45375a6`
+- Built from commit: `2c6c763c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -58,8 +58,10 @@
 - Issue #44 — Racket development skills and opt-in preference
 - Racket development expertise and opt-in preference
 - restore-shared-checkout.sh
-- Cross-repo documentation/folder standard
+- Shared Hindsight memory
 - rs-agent-plugin-tools
+- Racket development
+- Racket references
 
 ## God Nodes (most connected - your core abstractions)
 1. `pr.sh script` - 14 edges
@@ -79,15 +81,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (51 total, 19 thin omitted)
+## Communities (53 total, 20 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
 Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette, Command Structure, Core Patterns, Daily Notes, Daily Notes and Tasks (+24 more)
 
 ### Community 1 - "Agent Operations Guide"
-Cohesion: 0.05
-Nodes (31): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+23 more)
+Cohesion: 0.06
+Nodes (28): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+20 more)
 
 ### Community 2 - "Obsidian Bases Skill"
 Cohesion: 0.07
@@ -199,34 +201,38 @@ Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
 ### Community 45 - "Racket development expertise and opt-in preference"
 Cohesion: 0.11
-Nodes (16): Alternatives considered, Changes tried, Consequences, Decision, Evidence, Implications for future policies, Installers, Language choice (+8 more)
+Nodes (17): Alternatives considered, Changes tried, Consequences, Decision, Development skill trial, Evidence, Implications for future policies, Installers (+9 more)
 
 ### Community 48 - "restore-shared-checkout.sh"
 Cohesion: 0.80
 Nodes (4): check_checkout(), check_tracked_contents(), fail(), restore-shared-checkout.sh script
 
-### Community 49 - "Cross-repo documentation/folder standard"
-Cohesion: 0.20
-Nodes (10): 1. `repo.toml` gets a `stage` field, 2. Each stage maps to a doc/folder tier, 3. Enforcement: on-demand `repo-standard` skill, Cross-repo documentation/folder standard, Decision, Guardrails for agent-agnostic scaffolding (binding canonical rule), Non-goals, Open follow-ups (not blocking this spec) (+2 more)
+### Community 49 - "Shared Hindsight memory"
+Cohesion: 0.13
+Nodes (13): Consequences, Context, Decision, Shared memory across agent sessions, Status, 1. Check the destination before each invocation, 2. Bank and tag schema, 3. Three kinds of content (+5 more)
+
+### Community 51 - "Racket development"
+Cohesion: 0.25
+Nodes (7): Automation and integration, Before writing, Check APIs from a terminal, Idioms, Racket development, References, Validate before reporting success
 
 ## Knowledge Gaps
-- **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 296 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 isolated node(s):** `rs-agent-plugin-tools`, `SAFE`, `NEEDS_DECISION`, `DIRTY`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 306 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `repo-standard` connect `Starter content for `scaffold`` to `Agent Operations Guide`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **What connects `DIRTY`, `NEEDS_DECISION`, `SAFE` to the rest of the system?**
+  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **What connects `rs-agent-plugin-tools`, `SAFE`, `NEEDS_DECISION` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
 - **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+  _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.05398110661268556 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.062388591800356503 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
 - **Should `project.yml` be split into smaller, more focused modules?**

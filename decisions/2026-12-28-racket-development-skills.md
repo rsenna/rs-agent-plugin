@@ -1,6 +1,7 @@
 # Racket development expertise and opt-in preference
 
-Issue: #44. Status: accepted design; the skill and the preference are not implemented yet.
+Issue: #44. Status: accepted design; the development skill exists, the preference is
+not implemented yet.
 
 ## Motivation
 
@@ -231,6 +232,28 @@ and interoperability exceptions.
   activation.
 - Existing installation routes keep working and need no new tooling.
 - Harness adherence has to be evaluated rather than assumed.
+
+## Development skill trial
+
+`skills/racket-development` follows the same rule as the preference: its
+`description` says it must be read before touching Racket code. It was tried on
+one prompt ("write a Racket script that prints the git branch, with a timeout,
+and make sure it works"), one run per harness with and without the skill, in
+fresh project directories.
+
+| | Claude Code, Codex, Copilot CLI, Oh My Pi, OpenCode |
+|---|---|
+| Read the skill (Racket task) | 5 of 5 |
+| Read the skill (Python task) | 0 of 5 |
+| Ran `raco` to validate, with the skill | 5 of 5 |
+| Ran `raco` to validate, without it | 0 of 5 |
+| Used the lookup script | 4 of 5 |
+| Script compiled and printed the branch | 5 of 5 with, 5 of 5 without |
+
+Oh My Pi ran with memory off. User-level configuration was not isolated (except
+Claude Code, limited to project settings), and memory was not checked for Claude
+Code, Codex or Copilot CLI. The task was too easy to show a difference in code
+correctness.
 
 ## Reference format
 
