@@ -2,7 +2,7 @@
 
 ## Tasks
 
-- [ ] **1 — Add shared-checkout detection and state classification**
+- [x] **1 — Add shared-checkout detection and state classification** — ✅ merged (#31)
   - Acceptance: a new skill detects local default-branch drift (behind/ahead/diverged) and non-default branches already integrated by ancestry, cherry-pick, or squash-equivalent patch; inspects changed, untracked, and recursively ignored state per path; classifies known local-tool noise versus items requiring human review; and provides a read-only inventory of linked worktrees with their branch, lock, and dirty/ignored state. Worktree cleanup is handed off to `git-branch-hygiene`, never performed by this audit. The noise-pattern list is user-extensible.
   - Verify: fixture tests cover in-sync/behind/ahead default branches, ancestry and squash-integrated branches, nested ignored paths with configured patterns, a `TMPDIR` inside the checkout, and clean/dirty linked-worktree inventory; `find skills -name '*.sh' -print0 | xargs -0 shellcheck`; `graphify update .`.
   - Files: skills/check-uncommitted-work/

@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 56 files · ~44,769 words
+- 56 files · ~49,280 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 469 nodes · 559 edges · 50 communities (30 shown, 20 thin omitted)
+- 463 nodes · 558 edges · 51 communities (31 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6d5e4ea8`
+- Built from commit: `75a3c976`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,7 @@
 - Starter content for `scaffold`
 - issue.sh
 - OPNsense API — lessons learned
-- graphify as a standard dev-process artifact: `.gitignore` requirement design
+- Decision
 - Pull Request Process
 - PatchMon API - lessons learned
 - check-uncommitted-work.sh
@@ -56,9 +56,9 @@
 - patchmon-api.sh
 - package.json
 - Issue #44 — Racket development skills and opt-in preference
-- Racket development expertise and opt-in preference
+- restore-shared-checkout.sh
+- graphify as a standard dev-process artifact: `.gitignore` requirement design
 - rs-agent-plugin-tools
-- Decision
 
 ## God Nodes (most connected - your core abstractions)
 1. `pr.sh script` - 14 edges
@@ -78,7 +78,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (50 total, 20 thin omitted)
+## Communities (51 total, 20 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
@@ -128,9 +128,9 @@ Nodes (17): assert_issue_number(), cmd_close(), cmd_comment(), cmd_create(), cmd
 Cohesion: 0.14
 Nodes (13): Config backups are cheap insurance, Contents, Endpoint shape and discovery, Finding the API in the first place, OPNsense API — lessons learned, Reading and writing multi-select fields, Save vs. apply, Settings with no API at all (+5 more)
 
-### Community 12 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
-Cohesion: 0.18
-Nodes (11): Audit behavior, Change to `repo-standard`, Context, Denylist vs allowlist, graphify as a standard dev-process artifact: `.gitignore` requirement design, Out of scope, Required-paths table, Rollout in this repo (+3 more)
+### Community 12 - "Decision"
+Cohesion: 0.22
+Nodes (9): Context, Decision, graphify-out merge conflicts: a regenerate-not-merge driver, Known limitation: driver registration is local, not shippable, Out of scope, Rollout in this repo, Safety: never produce a worse outcome than before, Why a driver, not `-X ours`/`-X theirs` (+1 more)
 
 ### Community 13 - "Pull Request Process"
 Cohesion: 0.18
@@ -165,8 +165,8 @@ Cohesion: 0.29
 Nodes (6): Before changing anything, Discovering the right endpoint, Getting access, OPNsense administration via REST API, Quick-reference gotchas (see references/lessons-learned.md for full detail), Working examples
 
 ### Community 21 - "test-check-uncommitted-work.sh"
-Cohesion: 0.67
-Nodes (5): assert_contains(), fail(), init_repo(), run_audit(), test-check-uncommitted-work.sh script
+Cohesion: 0.62
+Nodes (6): assert_contains(), fail(), init_repo(), init_restore_guard(), run_audit(), test-check-uncommitted-work.sh script
 
 ### Community 22 - "Map Issue → Tasks"
 Cohesion: 0.33
@@ -188,34 +188,38 @@ Nodes (4): DIRTY, NEEDS_DECISION, SAFE, audit.sh script
 Cohesion: 0.40
 Nodes (4): Before wiring up anything automated, Getting access, PatchMon administration via REST API, The core model
 
+### Community 27 - "Check Uncommitted Work"
+Cohesion: 0.40
+Nodes (4): Check Uncommitted Work, Classify each path, Restore the shared checkout, Triage and recovery
+
 ### Community 38 - "package.json"
 Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
-### Community 45 - "Racket development expertise and opt-in preference"
-Cohesion: 0.13
-Nodes (13): Alternatives considered, Consequences, Decision, Evidence, Implications for future policies, Installers, Language choice, Limitations (+5 more)
+### Community 48 - "restore-shared-checkout.sh"
+Cohesion: 0.80
+Nodes (4): check_checkout(), check_tracked_contents(), fail(), restore-shared-checkout.sh script
 
-### Community 49 - "Decision"
-Cohesion: 0.22
-Nodes (9): Context, Decision, graphify-out merge conflicts: a regenerate-not-merge driver, Known limitation: driver registration is local, not shippable, Out of scope, Rollout in this repo, Safety: never produce a worse outcome than before, Why a driver, not `-X ours`/`-X theirs` (+1 more)
+### Community 49 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
+Cohesion: 0.18
+Nodes (11): Audit behavior, Change to `repo-standard`, Context, Denylist vs allowlist, graphify as a standard dev-process artifact: `.gitignore` requirement design, Out of scope, Required-paths table, Rollout in this repo (+3 more)
 
 ## Knowledge Gaps
-- **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 291 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 isolated node(s):** `SAFE`, `NEEDS_DECISION`, `DIRTY`, `rs-agent-plugin-tools`
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 283 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `repo-standard` connect `Starter content for `scaffold`` to `Agent Operations Guide`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
-- **What connects `DIRTY`, `NEEDS_DECISION`, `SAFE` to the rest of the system?**
+  _High betweenness centrality (0.015) - this node is a cross-community bridge._
+- **What connects `SAFE`, `NEEDS_DECISION`, `DIRTY` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
 - **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
-  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
   _Cohesion score 0.057057057057057055 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
