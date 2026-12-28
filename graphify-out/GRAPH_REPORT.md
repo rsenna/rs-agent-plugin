@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 57 files · ~50,730 words
+- 57 files · ~51,481 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 477 nodes · 572 edges · 51 communities (32 shown, 19 thin omitted)
+- 480 nodes · 575 edges · 51 communities (32 shown, 19 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `27ae4186`
+- Built from commit: `a45375a6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,7 +19,7 @@
 - Obsidian CLI
 - Agent Operations Guide
 - Obsidian Bases Skill
-- Shared Hindsight memory
+- graphify as a standard dev-process artifact: `.gitignore` requirement design
 - project.yml
 - Functions Reference
 - opencode
@@ -86,16 +86,16 @@ Cohesion: 0.06
 Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette, Command Structure, Core Patterns, Daily Notes, Daily Notes and Tasks (+24 more)
 
 ### Community 1 - "Agent Operations Guide"
-Cohesion: 0.06
-Nodes (29): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+21 more)
+Cohesion: 0.05
+Nodes (31): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+23 more)
 
 ### Community 2 - "Obsidian Bases Skill"
 Cohesion: 0.07
 Nodes (30): Cards View, Common Formula Errors, Complete Examples, Daily Notes Index, Date Arithmetic, Default Summary Formulas, Duration Type, Embedding Bases (+22 more)
 
-### Community 3 - "Shared Hindsight memory"
-Cohesion: 0.13
-Nodes (13): Consequences, Context, Decision, Shared memory across agent sessions, Status, 1. Check the destination before each invocation, 2. Bank and tag schema, 3. Three kinds of content (+5 more)
+### Community 3 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
+Cohesion: 0.18
+Nodes (11): Audit behavior, Change to `repo-standard`, Context, Denylist vs allowlist, graphify as a standard dev-process artifact: `.gitignore` requirement design, Out of scope, Required-paths table, Rollout in this repo (+3 more)
 
 ### Community 4 - "project.yml"
 Cohesion: 0.08
@@ -198,8 +198,8 @@ Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
 ### Community 45 - "Racket development expertise and opt-in preference"
-Cohesion: 0.13
-Nodes (13): Alternatives considered, Consequences, Decision, Evidence, Implications for future policies, Installers, Language choice, Limitations (+5 more)
+Cohesion: 0.11
+Nodes (16): Alternatives considered, Changes tried, Consequences, Decision, Evidence, Implications for future policies, Installers, Language choice (+8 more)
 
 ### Community 48 - "restore-shared-checkout.sh"
 Cohesion: 0.80
@@ -211,7 +211,7 @@ Nodes (10): 1. `repo.toml` gets a `stage` field, 2. Each stage maps to a doc/fol
 
 ## Knowledge Gaps
 - **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 293 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 296 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -226,8 +226,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
   _High betweenness centrality (0.010) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.06050420168067227 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05398110661268556 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Should `Shared Hindsight memory` be split into smaller, more focused modules?**
-  _Cohesion score 0.13333333333333333 - nodes in this community are weakly interconnected._
+- **Should `project.yml` be split into smaller, more focused modules?**
+  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._

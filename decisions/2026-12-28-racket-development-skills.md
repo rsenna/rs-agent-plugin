@@ -19,8 +19,8 @@ Two independent skills, in two places:
 
 The preference is a policy delivered through a minimal skill wrapper. Its
 `SKILL.md` is the canonical definition; the `README.md` beside it explains
-activation once implemented. Its `description` must tell agents to consult it before choosing a
-language, without requiring the request to mention Racket. Its frontmatter must
+activation once implemented. Its `description` must require agents to read it before writing new code,
+without requiring the request to mention Racket (see Wording requirements). Its frontmatter must
 also carry `metadata.internal: "true"`, which the skills CLI leaves out of
 discovery by default unless the skill is asked for by name.
 
@@ -99,7 +99,7 @@ directories.
   project install, `list` and `remove` were repeated; `-g` was not.
 
 These used a local copy of the repository. The `rsenna/rs-agent-plugin/...`
-remote form is **untested** until the directory exists on `main`.
+remote form is **untested** until `SKILL.md` exists on `main`.
 
 ### Language choice
 
@@ -112,33 +112,103 @@ the project-local placeholder. Its description was:
 > workers or standalone programs, including tasks where the user has not
 > specified a programming language.
 
-The result depends heavily on that text, so repeat the probes with the final
-skill.
-
-
 | Harness | Version | Without | With |
 |---|---|---|---|
 | Claude Code (`claude-sonnet-5-6`) | 2.1.358 | Bash, 3 of 3 | Racket, 3 of 3 |
 | Codex | 0.180.0 | Bash, 1 of 1 | Racket, 1 of 1 |
 | GitHub Copilot CLI | 1.0.129 | Bash, 1 of 1 | Racket, 1 of 1 |
-| Oh My Pi | 19.8.14 | Bash, 1 of 1 | Racket, 1 of 1 |
-| OpenCode (`gpt-6.3-astra`) | 2.5.1 | Python, 1 of 1 | Racket 4 of 11, Bash 7 of 11 |
+| Oh My Pi (`claude-opus-5-6`, memory off) | 19.8.14 | Bash, 3 of 3 | Racket, 5 of 8 |
+| OpenCode (`gpt-6.3-astra`) | 2.5.1 | Python, 1 of 1 | Racket 4 of 19, Bash 15 of 19 |
 
-Skill invocation was visible in Claude Code, Copilot CLI and OpenCode, not in
-Codex or Oh My Pi. **OpenCode adherence is weak:** where checked, its Bash runs
-had loaded the skill and not followed it. Models for the other three were their local defaults and were not
-recorded. Except for Claude Code, which was limited to project settings, the
-runs also saw the tester's user-level configuration. These are small probes,
-not a benchmark.
+Codex and Copilot CLI used unrecorded local
+defaults. The "With" column used this placeholder body:
 
-Repeating the probes with `metadata.internal` added, Claude Code, Codex and
-Copilot CLI wrote Racket (1 of 1 each), and Oh My Pi did in 4 of 4 fresh
-directories. In one reused directory Oh My Pi wrote Bash 4 of 4; the cause was
-not identified. OpenCode wrote Racket in 2 of 8 runs with the flag.
+> Prefer Racket for new scripts and tools when technically appropriate. Explicit
+> user and repository requirements win. Use plain shell for trivial commands.
+
+Except for Claude Code, which was limited to project settings, the runs also
+saw the tester's user-level configuration. Memory was not disabled or checked
+for Claude Code, Codex or Copilot CLI; no memory plugin was found in the
+tester's OpenCode configuration. Skill invocation was visible in Claude Code,
+Copilot CLI, OpenCode and, in JSON output, Oh My Pi, but not in Codex. These
+are small probes, not a benchmark.
+
+With `metadata.internal` added, Claude Code, Codex and Copilot CLI wrote Racket
+(1 of 1 each), and OpenCode did in 2 of 8 runs.
+
+### Why adherence failed
+
+- **Oh My Pi did not always read the skill.** With memory off, it wrote Racket
+  in all 5 runs that read it and Bash in all 3 that did not.
+- **Automatic memory repeated earlier answers.** The tester's Oh My Pi recalls
+  past sessions, so a run could copy the previous answer in that directory,
+  Racket or Bash, without reading the skill. Oh My Pi results from runs with
+  memory on are discarded.
+- **OpenCode read the skill and overrode it**, in the Bash runs where this was
+  checked. "When technically appropriate"
+  and "use plain shell for trivial commands" left it free to treat a git script
+  as shell work. That this wording caused it is an inference from the first row
+  below.
+
+### Changes tried
+
+| Test | Placeholder | Changed |
+|---|---|---|
+| OpenCode, body without the open escape clauses | Racket 0 of 8 | 7 of 8 |
+| Oh My Pi, mandatory-read description, memory off | Racket 5 of 8 | 8 of 8 |
+| Oh My Pi, with a simulated memory of a Bash answer | Racket 1 of 8 | 8 of 8 |
+| Oh My Pi, same memory, only an always-on precedence rule added | Racket 1 of 8 | 1 of 8 |
+
+The memory was simulated by appending a recall block to the system prompt, with
+memory off. This is not the same position as a real recall.
+
+In the table, "Changed" means: in the first row, the body without escape
+clauses; in the second and third, the mandatory-read description; in the fourth,
+only the precedence rule, with the placeholder skill unchanged.
+
+A draft combining both changes was tried. It is **not** the final text: it lacks
+`metadata.internal` and does not yet meet the wording requirements below.
+
+```markdown
+---
+name: racket-preferred
+description: >
+  MUST be read before writing any new script, tool or program, including short
+  shell-like tasks and requests that name no programming language. Sets which
+  language to use.
+---
+Write new scripts and tools in Racket (`#lang racket/base`). Short scripts that
+call other programs, such as git, still count: write them in Racket. Use another
+language only when the user or the repository requires it, or Racket cannot run
+where the code must run. Shell is for one-line commands typed by a person.
+Keep the language of existing code. One-line commands stay shell commands.
+```
+
+With this draft, Oh My Pi (memory off) and OpenCode each wrote Racket 4 of 4 for
+the new script. In 2 runs each they used Python when asked for it, fixed an
+existing Bash script in Bash, and did not write Racket for a one-line command.
+The draft was not tried on Claude Code, Codex or Copilot CLI, or against the
+simulated memory. These runs do not cover bootstrapping or the issue's ecosystem
+and interoperability exceptions.
+
+## Wording requirements
+
+- The `description` says the skill **must** be read before writing new code,
+  and that this includes short shell-like tasks. It is the only part always in
+  context.
+- The body names its exceptions concretely. It has no open-ended judgement such
+  as "when technically appropriate" or "trivial".
+- The issue's exceptions all need that concrete form: shell for one-line
+  commands and for bootstrapping (for example, installing Racket); ecosystem
+  dependencies, deployment constraints, interoperability and other technical
+  advantages, each with a short explanation when used.
 
 ## Limitations
 
 - Discovery and adherence are model behaviour, never guaranteed.
+- Agent memory can outweigh a skill that is not read. Recalled memories are
+  history; the current request and current project documents should outrank
+  them, but stating that in a rule did not change behaviour in the one test.
 - Global activation was tested for file placement and removal only, not for
   behaviour. Global discovery by Copilot CLI and Oh My Pi is unverified.
 - Paseo was not tested separately; it depends on the underlying provider.
