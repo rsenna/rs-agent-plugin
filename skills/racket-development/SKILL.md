@@ -15,8 +15,8 @@ path: commands run from the project, not from the skill.
 
 ## Before writing Racket
 
-1. Before validating, run `racket --version` and `raco help`. If Racket is
-   missing, still write the code in Racket, say it is unvalidated, and do not
+1. Check `racket --version` and `raco help` if you can run commands. If Racket
+   is missing on this machine, still write the code in Racket, say it is unvalidated, and do not
    install anything unasked.
 2. Follow the project's existing `#lang`, layout and conventions.
 3. Use only APIs that the installed version has.

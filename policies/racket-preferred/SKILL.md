@@ -25,10 +25,10 @@ Racket code.
 |---|---|
 | The user or the repository asks for a language | That language |
 | Changing or extending existing code | Its current language; do not rewrite it to apply this preference |
-| A single command typed at a prompt | A shell command |
+| The user wants a one-off command to type, not a script, tool or program | A shell command |
 | Bootstrapping: a step that runs before Racket is available, such as installing it | Shell |
 | The code must use a library, SDK, plugin API or framework that exists only in another ecosystem | That ecosystem's language |
-| The target cannot run Racket, for example a container image, CI runner or device without it, where adding it is not allowed | A language the target has |
+| A deployment target other than this development machine cannot run Racket, for example a container image, CI runner or device without it, where adding it is not allowed | A language the target has |
 | Another program dictates the language, such as a hook, plugin or build file it loads | The language it requires |
 | Racket would fail a stated requirement (speed, memory, size, platform support) that another language meets | That language |
 

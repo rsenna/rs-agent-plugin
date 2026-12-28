@@ -14,13 +14,19 @@ bunx skills remove racket-preferred
 ```
 
 **Codex needs one more step.** Codex 0.180.0 shows the model skill names
-without their descriptions, so the skill is not read by itself. Add this line to
-the project's `AGENTS.md` (or `~/.codex/AGENTS.md` for a global activation), and
-delete it when you remove the preference:
+without their descriptions, so the skill is not reliably read on its own. Add
+this line to the project's `AGENTS.md`, and delete it when you remove the
+preference:
 
 ```markdown
-Before writing any new script or program, read the `racket-preferred` skill and follow it.
+You MUST open the `racket-preferred` skill file and follow it before writing any new script, tool or program, even when asked to reply with code only.
 ```
+
+For a global activation the line would go in `~/.codex/AGENTS.md`; that has not
+been tested.
+
+The commands above use the GitHub path, which is untested until this directory
+is on `main`; the tests used a local copy.
 
 Removing it leaves the `racket-development` skill in place. It is a soft
 preference: harnesses do not follow it every time. See
