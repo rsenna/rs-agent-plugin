@@ -54,7 +54,7 @@ check_checkout() {
   fi
   resolve_undo="$(git ls-files --resolve-undo)" || fail "cannot inspect resolve-undo metadata"
   [[ -z "$resolve_undo" ]] || fail "resolve-undo metadata requires manual review before restoration"
-  status="$(git -c core.fsmonitor=false status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
+  status="$(git -c core.fsmonitor=false -c core.fileMode=true status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
     fail "cannot inspect checkout state"
   [[ -z "$status" ]] || fail "checkout contains local or ignored state; preserve and remove it from the checkout before restoration"
   nested_git="$(find . -path './.git' -prune -o -iname .git -print -prune)" ||
@@ -84,7 +84,7 @@ remote_default="$(awk '$1 == "ref:" && $3 == "HEAD" { print $2 }' <<< "$remote_i
   fail "remote default branch is unavailable or differs from origin/HEAD; review and update origin/HEAD"
 remote_head_oid="$(awk '$2 == "HEAD" && $1 != "ref:" { print $1 }' <<< "$remote_info")"
 [[ "$remote_head_oid" =~ ^([0-9a-f]{40}|[0-9a-f]{64})$ ]] || fail "remote default branch has an invalid commit ID"
-git fetch --no-tags --no-prune --no-prune-tags --no-auto-maintenance --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
+git fetch --refmap= --no-tags --no-prune --no-prune-tags --no-auto-maintenance --no-write-fetch-head --no-recurse-submodules origin "$remote_head_oid" ||
   fail "cannot fetch the advertised default-branch commit"
 remote_after_fetch="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
 [[ "$remote_after_fetch" == "$remote_info" ]] ||

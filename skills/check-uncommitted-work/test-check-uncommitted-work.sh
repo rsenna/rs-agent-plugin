@@ -271,6 +271,36 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# A mode-only change must be preserved even if the repository ignores file modes.
+init_restore_guard restore-filemode
+git -C "$guard_repo" config core.fileMode false
+chmod +x "$guard_repo/base.txt"
+[[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "filemode fixture is not clean"
+printf 'upstream\n' >> "$guard_upstream/base.txt"
+git -C "$guard_upstream" commit -qam upstream
+git -C "$guard_upstream" push -q origin main
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted a hidden executable-bit change"
+fi
+assert_contains "$out" "checkout contains local or ignored state"
+[[ -x "$guard_repo/base.txt" ]] || fail "restoration lost executable-bit change"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with hidden file mode"
+
+# An explicit object-ID fetch must not update configured recovery ref mappings.
+init_restore_guard restore-refmap
+original_recovery="$(git -C "$guard_repo" rev-parse HEAD)"
+git -C "$guard_repo" update-ref refs/recovery/previous "$original_recovery"
+printf 'upstream\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+advertised_oid="$(git -C "$guard_upstream" rev-parse HEAD)"
+git -C "$guard_upstream" push -q origin main
+git -C "$guard_repo" config --add remote.origin.fetch "+$advertised_oid:refs/recovery/previous"
+out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"
+assert_contains "$out" "restored main"
+[[ "$(git -C "$guard_repo" rev-parse refs/recovery/previous)" == "$original_recovery" ]] ||
+  fail "fetch changed the configured recovery ref"
+
 # Restoration must not launch automatic maintenance that could expire recovery history.
 init_restore_guard restore-no-maintenance
 printf 'upstream\n' > "$guard_upstream/new.txt"
@@ -430,7 +460,7 @@ fi
 exec "$TEST_REAL_GIT" "$@"
 GIT
 chmod +x "$wrapper_dir/git"
-real_git="$(command -v git)"
+real_git="$(type -P git)" || fail "cannot find Git executable"
 for step in switch merge; do
   init_restore_guard "restore-race-$step"
   mkdir -p "$guard_upstream/cache"
