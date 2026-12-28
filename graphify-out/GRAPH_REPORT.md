@@ -1,7 +1,7 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 60 files · ~53,539 words
+- 60 files · ~53,818 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6ae20901`
+- Built from commit: `9ded9bf4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -201,7 +201,7 @@ Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
 ### Community 45 - "Racket development expertise and opt-in preference"
 Cohesion: 0.09
-Nodes (20): Alternatives considered, Changes tried, Consequences, Decision, Development skill trial, Evidence, Implications for future policies, Installers (+12 more)
+Nodes (20): Alternatives considered, Changes tried, Consequences, Decision, Design-time evidence (#48, #49), Development skill trial, Implications for future policies, Installers (+12 more)
 
 ### Community 48 - "restore-shared-checkout.sh"
 Cohesion: 0.80

@@ -19,6 +19,8 @@ Python, Ruby or JavaScript.
 If a skill named `racket-development` is available, read it before writing the
 Racket code.
 
+Ask before adding a dependency or changing CI configuration or secrets.
+
 ## Use another language when one of these applies
 
 | Case | What to use |
@@ -31,7 +33,8 @@ Racket code.
 | A deployment target other than this development machine cannot run Racket, for example a container image, CI runner or device without it, where adding it is not allowed | A language the target has |
 | Another program dictates the language, such as a hook, plugin or build file it loads | The language it requires |
 | Racket would fail a stated requirement (speed, memory, size, platform support) that another language meets | That language |
+| Another language has, built in or as a maintained package, a capability the task depends on that you would have to write or vendor yourself in Racket, such as a protocol or file-format parser | That language |
 
-When you use another language for one of the last five cases, say which one
+When you use another language for one of the last six cases, say which one
 applies in one sentence. A missing local Racket install alone is not a reason
 to switch: say that it is missing, and do not install it unasked.
