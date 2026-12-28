@@ -1,0 +1,21 @@
+graphify-out/GRAPH_REPORT.md
+  s_566fde27574ecb::t_cf7378efc7153a 4,9,14,31,59,61,82,90,132-134,200-203,208-210,213-215,221-222,227,229
+graphify-out/graph.json
+  s_566fde27574ecb::t_fac0580b8ab44b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "449ddbe6babbd8f59e7715be536764a32d588e94",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
