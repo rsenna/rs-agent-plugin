@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 56 files · ~47,973 words
+- 56 files · ~48,913 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 462 nodes · 556 edges · 51 communities (31 shown, 20 thin omitted)
+- 463 nodes · 558 edges · 51 communities (31 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b8bbdea7`
+- Built from commit: `2e9d1e3e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -197,8 +197,8 @@ Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
 ### Community 48 - "restore-shared-checkout.sh"
-Cohesion: 1.00
-Nodes (3): check_checkout(), fail(), restore-shared-checkout.sh script
+Cohesion: 0.80
+Nodes (4): check_checkout(), check_tracked_contents(), fail(), restore-shared-checkout.sh script
 
 ### Community 49 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
 Cohesion: 0.18

@@ -271,6 +271,68 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# A same-size edit with preserved mtime must not be hidden by reduced stat checks.
+init_restore_guard restore-stat-cache
+touch -t 202001010000 "$guard_repo/base.txt"
+git -C "$guard_repo" update-index --refresh
+git -C "$guard_repo" config core.trustctime false
+git -C "$guard_repo" config core.checkStat minimal
+touch -r "$guard_repo/base.txt" "$TMP_ROOT/stat-reference"
+printf 'user\n' > "$guard_repo/base.txt"
+touch -r "$TMP_ROOT/stat-reference" "$guard_repo/base.txt"
+[[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "stat-cache fixture is not hidden"
+printf 'upstream\n' > "$guard_upstream/base.txt"
+git -C "$guard_upstream" commit -qam upstream
+git -C "$guard_upstream" push -q origin main
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted hidden same-size edit"
+fi
+assert_contains "$out" "checkout contains local or ignored state"
+[[ "$(cat "$guard_repo/base.txt")" == user ]] || fail "restoration lost hidden edit"
+
+# Git status does not enumerate untracked FIFOs.
+init_restore_guard restore-special-file
+mkfifo "$guard_repo/pipe"
+[[ -z "$(git -C "$guard_repo" status --porcelain)" ]] || fail "FIFO fixture is not hidden"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted FIFO"
+fi
+assert_contains "$out" "special filesystem"
+[[ -p "$guard_repo/pipe" ]] || fail "restoration lost FIFO"
+
+# Ambiguous short names must not prevent use of the actual remote-tracking ref.
+init_restore_guard restore-ambiguous-remote
+git -C "$guard_repo" branch origin/main
+out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)" ||
+  fail "restoration refused an ambiguous short remote name: $out"
+assert_contains "$out" "restored main"
+
+# A symbolic remote-tracking ref must not redirect an update to another ref.
+init_restore_guard restore-symbolic-tracking
+original_tracking="$(git -C "$guard_repo" rev-parse origin/main)"
+git -C "$guard_repo" update-ref refs/recovery/previous "$original_tracking"
+git -C "$guard_repo" symbolic-ref refs/remotes/origin/main refs/recovery/previous
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration accepted symbolic remote-tracking ref"
+fi
+assert_contains "$out" "symbolic"
+[[ "$(git -C "$guard_repo" symbolic-ref --no-recurse refs/remotes/origin/main)" == refs/recovery/previous ]] ||
+  fail "symbolic tracking ref changed"
+[[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with symbolic tracking ref"
+
+# Branch-specific merge options must not turn a fast-forward into a squash.
+init_restore_guard restore-squash-config
+git -C "$guard_repo" config branch.main.mergeOptions --squash
+printf 'upstream\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+git -C "$guard_upstream" push -q origin main
+out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)" ||
+  fail "restoration failed with squash configuration: $out"
+assert_contains "$out" "restored main"
+[[ "$(git -C "$guard_repo" rev-parse HEAD)" == "$(git -C "$guard_upstream" rev-parse HEAD)" ]] ||
+  fail "squash configuration prevented fast-forward"
+
 # A mode-only change must be preserved even if the repository ignores file modes.
 init_restore_guard restore-filemode
 git -C "$guard_repo" config core.fileMode false

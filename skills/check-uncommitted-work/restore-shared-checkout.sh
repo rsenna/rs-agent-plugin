@@ -25,8 +25,24 @@ common_dir="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" || fail "cannot
 initial_ref="$(git symbolic-ref --quiet HEAD)" || fail "detached HEAD requires manual review"
 initial_head="$(git rev-parse --verify HEAD)" || fail "cannot inspect current HEAD"
 
+check_tracked_contents() (
+  local temp_dir index_status
+  temp_dir="$(mktemp -d "$git_dir/restore-check.XXXXXXXX")" || fail "cannot create temporary index directory"
+  trap 'rm -f -- "$temp_dir/index" "$temp_dir/index.lock"; rmdir -- "$temp_dir"' EXIT
+  GIT_INDEX_FILE="$temp_dir/index" git -c core.splitIndex=false -c core.ignoreStat=false read-tree HEAD ||
+    fail "cannot create temporary index"
+  if GIT_INDEX_FILE="$temp_dir/index" git -c core.splitIndex=false -c core.ignoreStat=false -c core.fsmonitor=false \
+      -c core.fileMode=true -c core.trustctime=true -c core.checkStat=default update-index --refresh >/dev/null; then
+    :
+  else
+    index_status=$?
+    [[ "$index_status" -eq 1 ]] || fail "cannot inspect tracked file contents"
+    fail "checkout contains local or ignored state; preserve and remove it from the checkout before restoration"
+  fi
+)
+
 check_checkout() {
-  local name path ref_status replacement_refs index_flags resolve_undo status nested_git empty_dirs submodules
+  local name path ref_status replacement_refs index_flags resolve_undo status nested_git special_files empty_dirs submodules
   replacement_refs="$(git for-each-ref --format='%(refname)' refs/replace/)" ||
     fail "cannot inspect replacement refs"
   [[ -z "$replacement_refs" ]] || fail "replacement refs require manual review before restoration"
@@ -54,12 +70,16 @@ check_checkout() {
   fi
   resolve_undo="$(git ls-files --resolve-undo)" || fail "cannot inspect resolve-undo metadata"
   [[ -z "$resolve_undo" ]] || fail "resolve-undo metadata requires manual review before restoration"
-  status="$(git -c core.fsmonitor=false -c core.fileMode=true status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
+  status="$(git -c core.fsmonitor=false -c core.fileMode=true -c core.trustctime=true -c core.checkStat=default \
+    status --porcelain=v1 --untracked-files=all --ignored=matching --ignore-submodules=none)" ||
     fail "cannot inspect checkout state"
   [[ -z "$status" ]] || fail "checkout contains local or ignored state; preserve and remove it from the checkout before restoration"
   nested_git="$(find . -path './.git' -prune -o -iname .git -print -prune)" ||
     fail "cannot inspect nested Git metadata"
   [[ -z "$nested_git" ]] || fail "nested Git metadata requires manual review before restoration"
+  special_files="$(find . -path './.git' -prune -o ! -type f ! -type d ! -type l -print)" ||
+    fail "cannot inspect special filesystem entries"
+  [[ -z "$special_files" ]] || fail "special filesystem entries require manual review before restoration"
   empty_dirs="$(find . -name .git -prune -o -type d -empty -print)" ||
     fail "cannot inspect checkout directories"
   [[ -z "$empty_dirs" ]] || fail "checkout contains empty directories, which Git cannot preserve; review them before restoration"
@@ -67,16 +87,25 @@ check_checkout() {
   if grep -q '^160000 ' <<< "$submodules"; then
     fail "submodules require manual review before restoration"
   fi
+  check_tracked_contents
 }
 
 check_checkout
 
-remote_head="$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)" ||
+remote_head="$(git symbolic-ref --quiet --no-recurse refs/remotes/origin/HEAD)" ||
   fail "origin/HEAD is not set; determine the default branch before restoration"
-default_branch="${remote_head#origin/}"
-default_ref="refs/remotes/origin/$default_branch"
+[[ "$remote_head" == refs/remotes/origin/* && "$remote_head" != refs/remotes/origin/HEAD ]] ||
+  fail "origin/HEAD does not point directly to a remote-tracking branch"
+default_branch="${remote_head#refs/remotes/origin/}"
+default_ref="$remote_head"
 local_ref="refs/heads/$default_branch"
 git show-ref --verify --quiet "$local_ref" || fail "local default branch $default_branch does not exist"
+if git symbolic-ref --quiet --no-recurse "$default_ref" >/dev/null; then
+  fail "symbolic remote-tracking ref requires manual review"
+else
+  ref_status=$?
+  [[ "$ref_status" -eq 1 ]] || fail "cannot inspect remote-tracking ref"
+fi
 tracking_head="$(git rev-parse --verify "$default_ref^{commit}")" || fail "origin/$default_branch is missing"
 remote_info="$(git ls-remote --symref origin HEAD)" || fail "cannot query remote default branch"
 remote_default="$(awk '$1 == "ref:" && $3 == "HEAD" { print $2 }' <<< "$remote_info")"
@@ -113,13 +142,13 @@ check_checkout
   fail "$default_branch changed during restoration; review it manually"
 remote_before_merge="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
 [[ "$remote_before_merge" == "$remote_info" ]] || fail "remote default branch changed before fast-forward; review and retry"
-git -c maintenance.auto=false merge --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
+git -c maintenance.auto=false merge --no-squash --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
   fail "cannot fast-forward $default_branch"
 [[ "$(git symbolic-ref --quiet HEAD)" == "$local_ref" && "$(git rev-parse HEAD)" == "$remote_head_oid" ]] ||
   fail "$default_branch changed during restoration; review the checkout manually"
 check_checkout after-merge
 remote_after_merge="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
 [[ "$remote_after_merge" == "$remote_info" ]] || fail "remote default branch changed after fast-forward; review and retry"
-git update-ref "$default_ref" "$remote_head_oid" "$tracking_head" ||
+git update-ref --no-deref "$default_ref" "$remote_head_oid" "$tracking_head" ||
   fail "origin/$default_branch changed during restoration; review it manually"
 printf 'restored %s to origin/%s\n' "$default_branch" "$default_branch"
