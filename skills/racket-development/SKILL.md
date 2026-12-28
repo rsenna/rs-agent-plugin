@@ -5,8 +5,7 @@ description: >
   Racket code (.rkt files and #lang racket scripts), including short scripts and
   one-off automation, command-line utilities, libraries and language tools
   written in Racket. Gives the idioms, the way to check APIs from a terminal, and
-  the commands that validate the result. It does not choose the language of a
-  task.
+  the commands that validate the result.
 ---
 
 # Racket development
@@ -14,10 +13,11 @@ description: >
 `<skill>` below is the directory holding this file. Replace it with that full
 path: commands run from the project, not from the skill.
 
-## Before writing
+## Before writing Racket
 
-1. Run `racket --version` and `raco help`. If Racket is missing, say so: do not
-   install it unasked, and do not claim the code was validated.
+1. Before validating, run `racket --version` and `raco help`. If Racket is
+   missing, still write the code in Racket, say it is unvalidated, and do not
+   install anything unasked.
 2. Follow the project's existing `#lang`, layout and conventions.
 3. Use only APIs that the installed version has.
 4. Check every identifier and signature you are not certain of (next section).

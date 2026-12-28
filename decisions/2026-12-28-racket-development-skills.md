@@ -1,7 +1,7 @@
 # Racket development expertise and opt-in preference
 
-Issue: #44. Status: accepted design; the development skill exists, the preference is
-not implemented yet.
+Issue: #44. Status: implemented; Codex needs an extra `AGENTS.md` line, and OpenCode follows
+the preference unreliably.
 
 ## Motivation
 
@@ -195,8 +195,9 @@ and interoperability exceptions.
 ## Wording requirements
 
 - The `description` says the skill **must** be read before writing new code,
-  and that this includes short shell-like tasks. It is the only part always in
-  context.
+  and that this includes short shell-like tasks. In most harnesses it is the only
+  part always in context; Codex 0.180.0 shows names only (see Preference
+  results).
 - The body names its exceptions concretely. It has no open-ended judgement such
   as "when technically appropriate" or "trivial".
 - The issue's exceptions all need that concrete form: shell for one-line
@@ -255,6 +256,45 @@ was too easy to show a difference in correctness. User-level configuration was
 not isolated (except Claude Code, limited to project settings), and memory was
 not checked for Claude Code, Codex or Copilot CLI. The trial used the skill
 before review fixes to its description, lookup script and reference.
+
+## Preference results
+
+Final `policies/racket-preferred`, installed per project together with
+`racket-development`, in fresh directories, agent memory off (Claude Code auto
+memory disabled, Codex `--disable memories`, Oh My Pi overlay, Copilot CLI
+default). User-level configuration was not isolated. "Codex + line" adds the
+`AGENTS.md` line from the policy README.
+
+| Request | Claude Code | Codex | Codex + line | Copilot CLI | Oh My Pi | OpenCode |
+|---|---|---|---|---|---|---|
+| New git-status script (Racket wanted) | 3/3 | 0/3 | 2/3 | 3/3 | 3/3 | see below |
+| New REST command-line tool (Racket wanted) | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 5/8 |
+| Six exception cases (other language wanted) | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 | 6/6 |
+
+The exception cases were: Python asked for, a Bash fix, a TypeScript extension,
+a one-line command, a Docker entrypoint for an image without Racket, and
+installing Racket. Without the preference, all five harnesses wrote the
+git-status script in Bash or Python (1 run each). The Codex + line miss on the
+REST tool was a `curl` pipeline.
+
+Activation was tested with skills CLI 1.12.2 in a temporary `HOME`: a bulk
+install with `--full-depth` and the Python recipe left the preference off;
+project activation did not appear in a second project; project and global
+removal left `racket-development` installed.
+
+Findings:
+
+- **Codex 0.180.0 lists every skill by name only**, its built-in ones included,
+  also in an empty home. A description cannot make it read the preference. A
+  line in `AGENTS.md` did, which needs one manual edit.
+- **The development skill's wording cancelled the preference in OpenCode**
+  (0 of 6). It said not to claim validation when Racket is missing, and agents
+  unable to check fell back to shell. It now says to write Racket anyway and
+  report it as unvalidated.
+- **OpenCode remains unreliable.** On the git-status script it chose Racket 8 of
+  8 and 6 of 8 with one copy of the skills, 6 of 8 with the installer's symlink
+  layout, and 2 of 8 and 0 of 3 with two separate copies (`.agents` and
+  `.claude`). The cause of the difference is not known.
 
 ## Reference format
 
