@@ -1,0 +1,22 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e33ad7c2bf03b2d4dec8005a0a08b721d940e84a",
+  "prompts": {},
+  "humans": {
+    "h_b46b961c39333a": {
+      "author": "Roger Senna [mac] <rs3nn42@gmail.com>"
+    }
+  },
+  "sessions": {
+    "s_33777983df21bb": {
+      "agent_id": {
+        "tool": "github-copilot-cli",
+        "id": "86058da3-295f-4379-820c-78b0a74c83b7",
+        "model": "unknown"
+      },
+      "human_author": "Roger Senna [mac] <rs3nn42@gmail.com>"
+    }
+  }
+}
