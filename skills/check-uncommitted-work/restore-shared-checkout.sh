@@ -9,6 +9,14 @@ fail() {
 [[ $# -eq 3 && "$1" == --confirm-extracted && "$2" == --confirm-restoration && "$3" == --confirm-quiescent ]] ||
   fail "requires confirmation: --confirm-extracted --confirm-restoration --confirm-quiescent"
 
+local_git_env="$(git rev-parse --local-env-vars)" || fail "cannot inspect Git environment"
+exported_names="$(compgen -e)" || fail "cannot inspect exported environment"
+while IFS= read -r name; do
+  if grep -Fxq "$name" <<< "$exported_names"; then
+    fail "$name is set; run without Git repository-state overrides"
+  fi
+done <<< "$local_git_env"
+
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null)" || fail "not inside a git repository"
 cd "$repo_root"
 git_dir="$(cd "$(git rev-parse --git-dir)" && pwd -P)" || fail "cannot resolve git directory"
@@ -22,10 +30,12 @@ check_checkout() {
   for name in ORIG_HEAD MERGE_HEAD MERGE_MSG MERGE_MODE MERGE_AUTOSTASH AUTO_MERGE \
     CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD rebase-apply rebase-merge sequencer \
     BISECT_LOG BISECT_START BISECT_NAMES BISECT_TERMS BISECT_EXPECTED_REV SQUASH_MSG; do
+    [[ "${1:-}" != after-merge || "$name" != ORIG_HEAD ]] || continue
     path="$(git rev-parse --git-path "$name")" || fail "cannot inspect Git state $name"
     [[ ! -e "$path" && ! -L "$path" ]] || fail "Git state $name exists; preserve and review it before restoration"
   done
   for name in ORIG_HEAD MERGE_HEAD MERGE_AUTOSTASH AUTO_MERGE CHERRY_PICK_HEAD REVERT_HEAD REBASE_HEAD; do
+    [[ "${1:-}" != after-merge || "$name" != ORIG_HEAD ]] || continue
     if git show-ref --verify --quiet "$name"; then
       fail "Git state $name exists; preserve and review it before restoration"
     else
@@ -92,14 +102,19 @@ done
 check_checkout
 [[ "$(git symbolic-ref --quiet HEAD)" == "$initial_ref" && "$(git rev-parse HEAD)" == "$initial_head" ]] ||
   fail "current branch changed during restoration; review it manually"
-git update-ref "$default_ref" "$remote_head_oid" "$tracking_head" ||
-  fail "origin/$default_branch changed during restoration; review it manually"
 git switch --no-overwrite-ignore "$default_branch" || fail "cannot switch to $default_branch"
 check_checkout
 [[ "$(git symbolic-ref --quiet HEAD)" == "$local_ref" && "$(git rev-parse HEAD)" == "$local_head" ]] ||
   fail "$default_branch changed during restoration; review it manually"
+remote_before_merge="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
+[[ "$remote_before_merge" == "$remote_info" ]] || fail "remote default branch changed before fast-forward; review and retry"
 git merge --no-autostash --ff-only --no-overwrite-ignore "$remote_head_oid" ||
   fail "cannot fast-forward $default_branch"
 [[ "$(git symbolic-ref --quiet HEAD)" == "$local_ref" && "$(git rev-parse HEAD)" == "$remote_head_oid" ]] ||
   fail "$default_branch changed during restoration; review the checkout manually"
+check_checkout after-merge
+remote_after_merge="$(git ls-remote --symref origin HEAD)" || fail "cannot recheck remote default branch"
+[[ "$remote_after_merge" == "$remote_info" ]] || fail "remote default branch changed after fast-forward; review and retry"
+git update-ref "$default_ref" "$remote_head_oid" "$tracking_head" ||
+  fail "origin/$default_branch changed during restoration; review it manually"
 printf 'restored %s to origin/%s\n' "$default_branch" "$default_branch"

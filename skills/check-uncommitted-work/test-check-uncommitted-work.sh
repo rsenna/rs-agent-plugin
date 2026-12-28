@@ -14,7 +14,7 @@ fail() {
 
 assert_contains() {
   local text="$1" expected="$2"
-  [[ "$text" == *"$expected"* ]] || fail "expected output to contain '$expected'"
+  [[ "$text" == *"$expected"* ]] || fail "expected output to contain '$expected': $text"
 }
 
 init_repo() {
@@ -271,6 +271,45 @@ init_restore_guard() {
   git -C "$guard_upstream" config user.email test@example.invalid
 }
 
+# Git environment overrides must not redirect the index or checkout being inspected.
+init_restore_guard restore-git-environment
+alternate_index="$TMP_ROOT/alternate-index"
+GIT_INDEX_FILE="$alternate_index" git -C "$guard_repo" read-tree HEAD
+for variable in GIT_INDEX_FILE GIT_WORK_TREE GIT_CONFIG_COUNT; do
+  case "$variable" in
+    GIT_INDEX_FILE) value="$alternate_index" ;;
+    GIT_WORK_TREE) value="$guard_repo" ;;
+    GIT_CONFIG_COUNT) value=0 ;;
+  esac
+  if out="$(cd "$guard_repo" && env "$variable=$value" "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted $variable"
+  fi
+  assert_contains "$out" "$variable"
+  [[ "$(git -C "$guard_repo" branch --show-current)" == old-task ]] || fail "branch changed with $variable"
+done
+
+# Hook-created checkout state after a fast-forward must not be reported as success.
+init_restore_guard restore-post-merge
+printf 'upstream\n' > "$guard_upstream/new.txt"
+git -C "$guard_upstream" add new.txt
+git -C "$guard_upstream" commit -qm upstream
+git -C "$guard_upstream" push -q origin main
+tracking_before="$(git -C "$guard_repo" rev-parse origin/main)"
+hook_dir="$TMP_ROOT/restore-post-merge-hooks"
+mkdir "$hook_dir"
+cat > "$hook_dir/post-merge" <<'HOOK'
+#!/usr/bin/env bash
+printf 'hook work\n' > hook-output.txt
+HOOK
+chmod +x "$hook_dir/post-merge"
+git -C "$guard_repo" config core.hooksPath "$hook_dir"
+if out="$(cd "$guard_repo" && "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+  fail "restoration reported success despite post-merge hook changes"
+fi
+assert_contains "$out" "checkout contains local or ignored state"
+[[ "$(cat "$guard_repo/hook-output.txt")" == "hook work" ]] || fail "hook output was lost"
+[[ "$(git -C "$guard_repo" rev-parse origin/main)" == "$tracking_before" ]] || fail "tracking ref advanced after hook changed checkout"
+
 # Git status can hide nested Git metadata inside an otherwise tracked directory.
 for kind in directory file; do
   init_restore_guard "restore-nested-git-$kind"
@@ -319,6 +358,11 @@ if [[ "${1:-}" == fetch && -n "${TEST_ADVANCE_REMOTE:-}" ]]; then
   "$TEST_REAL_GIT" --git-dir="$TEST_ADVANCE_REMOTE" update-ref refs/heads/main "$TEST_ADVANCE_OID"
   exit
 fi
+if [[ "${1:-}" == "${TEST_ADVANCE_AT:-}" && -n "${TEST_ADVANCE_LATE_REMOTE:-}" ]]; then
+  "$TEST_REAL_GIT" "$@"
+  "$TEST_REAL_GIT" --git-dir="$TEST_ADVANCE_LATE_REMOTE" update-ref refs/heads/main "$TEST_ADVANCE_OID"
+  exit
+fi
 if [[ "${1:-}" == symbolic-ref && "${2:-}" == --quiet && "${3:-}" == HEAD && -n "${TEST_BRANCH_COUNTER:-}" ]]; then
   count=0
   [[ ! -f "$TEST_BRANCH_COUNTER" ]] || count="$(cat "$TEST_BRANCH_COUNTER")"
@@ -343,13 +387,47 @@ for step in switch merge; do
     git -C "$guard_repo" fetch -q origin main
     git -C "$guard_repo" update-ref refs/heads/main "$(git -C "$guard_upstream" rev-parse HEAD)"
   fi
+  tracking_before="$(git -C "$guard_repo" rev-parse origin/main)"
   if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
       TEST_INJECT_AT="$step" TEST_INJECT_FILE="$guard_repo/cache/race.txt" \
       "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
     fail "restoration overwrote a concurrent ignored file during $step: $out"
   fi
+  assert_contains "$out" "would be overwritten"
   [[ "$(cat "$guard_repo/cache/race.txt")" == "concurrent user work" ]] ||
     fail "restoration lost a concurrent ignored file during $step"
+  [[ "$(git -C "$guard_repo" rev-parse origin/main)" == "$tracking_before" ]] ||
+    fail "tracking ref advanced after failed $step"
+done
+
+# A remote advancing after fetch must be detected before or after fast-forward.
+for step in switch merge; do
+  init_restore_guard "restore-late-remote-$step"
+  printf 'first\n' > "$guard_upstream/first.txt"
+  git -C "$guard_upstream" add first.txt
+  git -C "$guard_upstream" commit -qm first
+  first_remote="$(git -C "$guard_upstream" rev-parse HEAD)"
+  git -C "$guard_upstream" push -q origin main
+  printf 'second\n' > "$guard_upstream/second.txt"
+  git -C "$guard_upstream" add second.txt
+  git -C "$guard_upstream" commit -qm second
+  second_remote="$(git -C "$guard_upstream" rev-parse HEAD)"
+  git -C "$guard_upstream" push -q origin main
+  git --git-dir="$guard_remote" update-ref refs/heads/main "$first_remote"
+  tracking_before="$(git -C "$guard_repo" rev-parse origin/main)"
+  if out="$(cd "$guard_repo" && PATH="$wrapper_dir:$PATH" TEST_REAL_GIT="$real_git" \
+      TEST_INJECT_AT=none TEST_INJECT_FILE="$guard_repo/unused" TEST_ADVANCE_AT="$step" \
+      TEST_ADVANCE_LATE_REMOTE="$guard_remote" TEST_ADVANCE_OID="$second_remote" \
+      "$RESTORE" --confirm-extracted --confirm-restoration --confirm-quiescent 2>&1)"; then
+    fail "restoration accepted a remote that advanced during $step"
+  fi
+  assert_contains "$out" "remote default branch changed"
+  if [[ "$step" == switch ]]; then
+    [[ "$(git -C "$guard_repo" rev-parse HEAD)" == "$tracking_before" ]] || fail "stale remote tip was merged"
+  else
+    [[ "$(git -C "$guard_repo" rev-parse HEAD)" == "$first_remote" ]] || fail "partial fast-forward was not preserved"
+  fi
+  [[ "$(git -C "$guard_repo" rev-parse origin/main)" == "$tracking_before" ]] || fail "tracking ref advanced despite late remote change"
 done
 
 # A branch change detected before the merge must stop instead of advancing it.
