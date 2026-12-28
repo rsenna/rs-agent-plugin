@@ -1,0 +1,33 @@
+AGENTS.md
+  s_566fde27574ecb::t_fde1c9febba038 54,107
+decisions/2026-12-28-racket-development-skills.md
+  s_566fde27574ecb::t_bed97493a722bb 252-253
+graphify-out/GRAPH_REPORT.md
+  s_566fde27574ecb::t_96cb48330b6fd5 4,14
+graphify-out/graph.json
+  s_566fde27574ecb::t_077357f9209dbe 1
+skills/racket-development/SKILL.md
+  s_566fde27574ecb::t_095e1a339a2481 14-15,28-29,32-33,36-37,61-62,83
+skills/racket-development/references/README.md
+  s_566fde27574ecb::t_c483f9b3626753 17-19
+skills/racket-development/references/subprocess.rkt
+  s_566fde27574ecb::t_ed6a59728dd3d6 4-5,15-17,22-25,29-42,44-48,50-55,59-60,68-84,86-89,103-105,107-113,115-116,121-138,140-141,143-145
+skills/racket-development/scripts/api.rkt
+  s_566fde27574ecb::t_26df2a4a448d0d 5-7,13-14,16-17,60-62,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bb434508f5e599d78233fec3f780484e74494a77",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
