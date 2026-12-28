@@ -1,0 +1,29 @@
+decisions/2026-12-28-racket-development-skills.md
+  s_566fde27574ecb::t_b66821aa2c27eb 239-256
+graphify-out/GRAPH_REPORT.md
+  s_566fde27574ecb::t_fe06dee2c7395a 4,14,219,228
+graphify-out/graph.json
+  s_566fde27574ecb::t_79fe3b3429e9fc 1
+skills/racket-development/SKILL.md
+  s_566fde27574ecb::t_c43cdf92c2251a 6-9,21-22,34-38,74-75
+skills/racket-development/references/subprocess.rkt
+  s_566fde27574ecb::t_af679cde52eda4 15-22,39,73,95-96
+skills/racket-development/scripts/api.rkt
+  s_566fde27574ecb::t_9b3967287896aa 5-6,11-16,27-33,37-39,43,50,57-62,78-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ec3e36a454bae53820daf53cd286e323a81cf8f7",
+  "prompts": {},
+  "sessions": {
+    "s_566fde27574ecb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a92f5143-0998-42c8-9778-2997ff9cabcd",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
