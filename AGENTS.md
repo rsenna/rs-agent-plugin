@@ -126,7 +126,12 @@ install_root.mkdir(parents=True, exist_ok=True)
 # there was installed for this clone alone and must not become global.
 declared = [n for s in json.loads((root / "package.json").read_text())["skills"] for n in s["skills"]]
 skill_mds = sorted((root / "skills").glob("*/SKILL.md"))
-skill_mds += [md for n in declared if (md := root / ".agents" / "skills" / n / "SKILL.md").is_file()]
+for name in declared:
+    md = root / ".agents" / "skills" / name / "SKILL.md"
+    if md.is_file():
+        skill_mds.append(md)
+    else:
+        print(f"Skipping unsynced dependency: {name}")
 for skill_md in skill_mds:
     skill_dir = skill_md.parent
     target = install_root / skill_dir.name

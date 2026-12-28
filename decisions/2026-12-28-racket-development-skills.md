@@ -22,7 +22,7 @@ The preference is a policy delivered through a minimal skill wrapper. Its
 activation once implemented. Its `description` must tell agents to consult it before choosing a
 language, without requiring the request to mention Racket. Its frontmatter must
 also carry `metadata.internal: "true"`, which the skills CLI leaves out of
-discovery unless the skill is asked for by name.
+discovery by default unless the skill is asked for by name.
 
 Activation is one command naming the policy directory, and needs no manual
 edit of `AGENTS.md`, `CLAUDE.md` or harness configuration:
@@ -56,7 +56,7 @@ rule or hook is added.
 
 | Alternative | Why not |
 |---|---|
-| `skills/racket-preferred/`, activated as a project-local skill | Both documented installers would activate it in a bulk install |
+| `skills/racket-preferred/`, activated as a project-local skill | The Python recipe links everything under `skills/`, and so would the CLI without the internal flag |
 | Keep it in `skills/` and install skills selectively with `--skill` | Opt-out, not opt-in; the Python recipe links everything |
 | Policy distributed separately, outside skill tooling | Needs a new installer or manual copying |
 | Native rules | No common format or location (below); would need one adapter per harness |
@@ -143,7 +143,9 @@ not identified. OpenCode wrote Racket in 2 of 8 runs with the flag.
   behaviour. Global discovery by Copilot CLI and Oh My Pi is unverified.
 - Paseo was not tested separately; it depends on the underlying provider.
 - `metadata.internal` is a skills CLI convention, checked in 1.12.2. Other
-  installers may ignore it, and `INSTALL_INTERNAL_SKILLS=1` turns it off.
+  installers may ignore it. `INSTALL_INTERNAL_SKILLS=1`, `--include-internal`
+  and `includeInternal: true` in the CLI configuration turn it off;
+  `--no-include-internal` overrides the last.
   `skills update` of an installed internal skill is untested.
 - The skills CLI replaces an installed skill of the same name, and removes by
   name regardless of source.
