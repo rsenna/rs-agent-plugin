@@ -1,0 +1,22 @@
+AGENTS.md
+  h_0f0df16e3c7bfc 166-169,175-182
+README.md
+  h_0f0df16e3c7bfc 17-80
+graphify-out/GRAPH_REPORT.md
+  h_0f0df16e3c7bfc 1,4,9,14,83,90-91,98-99,198-199,214-215,221-223,227-228,230,233-234
+graphify-out/graph.json
+  h_0f0df16e3c7bfc 1
+tasks/issue-44-introduce-racket-development-skills-and-opt-in.md
+  h_0f0df16e3c7bfc 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c5bc089a273eca326430082416c186dc159a0371",
+  "prompts": {},
+  "humans": {
+    "h_0f0df16e3c7bfc": {
+      "author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
