@@ -14,6 +14,70 @@ Download the repository or add it as a submodule, then follow the
 upstream skills. The alternate installer **replaces existing skills with the
 same name**; inspect installed skills before using it.
 
+## Racket support
+
+Racket support is split into two independent capabilities:
+
+- **`racket-development`** ([`skills/racket-development/`](skills/racket-development/)):
+  Racket development expertise and validation guidance. Included in bulk installs
+  (`--skill '*'` or the clone recipe in [AGENTS.md](AGENTS.md#installation)).
+- **`racket-preferred`** ([`policies/racket-preferred/`](policies/racket-preferred/README.md)):
+  opt-in preference to choose Racket for new scripts and tools. Excluded from
+  bulk installs.
+
+Every `skills` command below passes `-p` (this project) or `-g` (global)
+explicitly so a CLI `scope: global` setting does not change the target. Check
+`bunx skills list -p` (or `-g`) before installing because `add` replaces an
+existing skill of the same name and `remove` deletes by name. Inside a clone of
+this repository, add `--no-lockfile` so `skills-lock.json` is not modified.
+(`npx skills` works wherever `bunx skills` is shown.)
+
+**Expertise only (`racket-development`):**
+
+```bash
+# this project
+bunx skills add rsenna/rs-agent-plugin --skill racket-development -p
+# every project
+bunx skills add rsenna/rs-agent-plugin --skill racket-development -g
+```
+
+**Preference only (`racket-preferred`):**
+
+```bash
+# this project
+bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -p
+# every project
+bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -g
+```
+
+**Both together:** run both commands above for the desired scope (`-p` or `-g`),
+or bulk-install the bundled skills via [AGENTS.md](AGENTS.md#installation) and
+add `racket-preferred` separately.
+
+**Removal** (removing `racket-preferred` leaves `racket-development` in place):
+
+```bash
+bunx skills remove racket-preferred -p   # or -g for global
+bunx skills remove racket-development -p # or -g for global
+```
+
+**Discovery limitations:**
+
+- `racket-preferred` lives under `policies/racket-preferred/` with
+  `metadata.internal: "true"`, so bulk installs (`--skill '*'`, `--full-depth`,
+  or the clone recipe in [AGENTS.md](AGENTS.md#installation)) never activate it.
+- Codex shows skill names without descriptions, so `racket-preferred` needs a
+  one-line conditional note in `AGENTS.md` (see
+  [the policy README](policies/racket-preferred/README.md)); remove that line
+  when uninstalling the preference.
+- `racket-preferred` is a soft preference and harnesses do not follow it every
+  time.
+
+See [AGENTS.md#installation](AGENTS.md#installation) for installer mechanics and
+compatibility, and
+[the Racket design decision](decisions/2026-12-28-racket-development-skills.md)
+for verified harness limits.
+
 ## PR-related Skills
 
 - **`map-issue-to-tasks`**:

@@ -34,9 +34,6 @@ If a `racket-preferred` skill is installed, you MUST open its file and follow it
 For a global activation the line would go in `~/.codex/AGENTS.md`; that has not
 been tested.
 
-The commands above use the GitHub path, which is untested until this directory
-is on `main`; the tests used a local copy.
-
 **Update `racket-development` too.** A copy installed before this preference
 existed has wording that makes OpenCode ignore it. Refresh it with
 `bunx skills add rsenna/rs-agent-plugin --skill racket-development -p` (use
