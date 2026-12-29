@@ -1,17 +1,17 @@
 # Graph Report - rs-agent-plugin  (2026-12-28)
 
 ## Corpus Check
-- 59 files · ~52,531 words
+- 60 files · ~53,854 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 492 nodes · 585 edges · 53 communities (33 shown, 20 thin omitted)
+- 496 nodes · 589 edges · 53 communities (33 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bb434508`
+- Built from commit: `03cbeddd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,7 @@
 - Starter content for `scaffold`
 - issue.sh
 - OPNsense API — lessons learned
-- rs-agent-plugin
+- Decision
 - Pull Request Process
 - PatchMon API - lessons learned
 - check-uncommitted-work.sh
@@ -89,7 +89,7 @@ Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette
 
 ### Community 1 - "Agent Operations Guide"
 Cohesion: 0.06
-Nodes (28): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+20 more)
+Nodes (31): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+23 more)
 
 ### Community 2 - "Obsidian Bases Skill"
 Cohesion: 0.07
@@ -131,9 +131,9 @@ Nodes (17): assert_issue_number(), cmd_close(), cmd_comment(), cmd_create(), cmd
 Cohesion: 0.14
 Nodes (13): Config backups are cheap insurance, Contents, Endpoint shape and discovery, Finding the API in the first place, OPNsense API — lessons learned, Reading and writing multi-select fields, Save vs. apply, Settings with no API at all (+5 more)
 
-### Community 12 - "rs-agent-plugin"
-Cohesion: 0.17
-Nodes (12): Design decisions, Development Remarks, Files, Graphify, Guardrails these skills share, Install, Merge conflicts on `graph.json`/`GRAPH_REPORT.md`, PR-related Skills (+4 more)
+### Community 12 - "Decision"
+Cohesion: 0.22
+Nodes (9): Context, Decision, graphify-out merge conflicts: a regenerate-not-merge driver, Known limitation: driver registration is local, not shippable, Out of scope, Rollout in this repo, Safety: never produce a worse outcome than before, Why a driver, not `-X ours`/`-X theirs` (+1 more)
 
 ### Community 13 - "Pull Request Process"
 Cohesion: 0.18
@@ -200,8 +200,8 @@ Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
 ### Community 45 - "Racket development expertise and opt-in preference"
-Cohesion: 0.11
-Nodes (17): Alternatives considered, Changes tried, Consequences, Decision, Development skill trial, Evidence, Implications for future policies, Installers (+9 more)
+Cohesion: 0.09
+Nodes (20): Alternatives considered, Changes tried, Consequences, Decision, Design-time evidence (#48, #49), Development skill trial, Implications for future policies, Installers (+12 more)
 
 ### Community 48 - "restore-shared-checkout.sh"
 Cohesion: 0.80
@@ -213,11 +213,11 @@ Nodes (13): Consequences, Context, Decision, Shared memory across agent sessions
 
 ### Community 51 - "Racket development"
 Cohesion: 0.25
-Nodes (7): Automation and integration, Before writing, Check APIs from a terminal, Idioms, Racket development, References, Validate before reporting success
+Nodes (7): Automation and integration, Before writing Racket, Check APIs from a terminal, Idioms, Racket development, References, Validate before reporting success
 
 ## Knowledge Gaps
 - **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 306 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 308 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -232,7 +232,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
   _High betweenness centrality (0.009) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.062388591800356503 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.057057057057057055 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
 - **Should `project.yml` be split into smaller, more focused modules?**
