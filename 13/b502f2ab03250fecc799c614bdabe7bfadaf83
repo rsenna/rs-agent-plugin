@@ -1,0 +1,18 @@
+README.md
+  h_0f0df16e3c7bfc 34-37,69-72
+graphify-out/GRAPH_REPORT.md
+  h_0f0df16e3c7bfc 4,14
+graphify-out/graph.json
+  h_0f0df16e3c7bfc 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "13b502f2ab03250fecc799c614bdabe7bfadaf83",
+  "prompts": {},
+  "humans": {
+    "h_0f0df16e3c7bfc": {
+      "author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
