@@ -31,8 +31,10 @@ or `-g` (global) explicitly so a CLI `scope: global` setting does not change
 the target. Check `bunx skills@1.12.2 list -p` (or `-g`) before installing
 because `add` replaces an existing skill of the same name and `remove` deletes
 by name. The `add` commands include `--no-lockfile` so running them inside a
-clone of this repository does not modify `skills-lock.json` (omit `--no-lockfile`
-if you want to record the install in your own project's `skills-lock.json`).
+clone of this repository does not modify `skills-lock.json`. Outside a clone of
+this repository, omit `--no-lockfile` so `skills` records new installs and
+updates any existing `skills-lock.json` source entry rather than leaving it
+stale or untracked.
 (`npx skills@1.12.2` works wherever `bunx skills@1.12.2` is shown.)
 
 **Expertise only (`racket-development`):**
@@ -63,6 +65,10 @@ add `racket-preferred` separately.
 bunx skills@1.12.2 remove racket-preferred -p   # or -g for global
 bunx skills@1.12.2 remove racket-development -p # or -g for global
 ```
+
+If `racket-development` was linked via the clone recipe under a custom
+`AGENT_SKILLS_ROOT`, remove `"$AGENT_SKILLS_ROOT/racket-development"` directly
+(`skills remove -g` does not scan custom roots).
 
 **Discovery limitations:**
 
