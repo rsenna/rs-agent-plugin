@@ -104,7 +104,8 @@ directories.
   project install, `list` and `remove` were repeated; `-g` was not.
 
 These used a local copy of the repository. The `rsenna/rs-agent-plugin/...`
-remote form is **untested** until `SKILL.md` exists on `main`.
+remote form is **untested** until `SKILL.md` exists on `main`. (Verified on
+`main` in Task 4 with `skills@1.12.2`.)
 
 ### Language choice
 

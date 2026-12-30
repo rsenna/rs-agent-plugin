@@ -174,11 +174,15 @@ installers can create two copies of each.
 
 Opt-in policy skills under `policies/` (such as `racket-preferred`) are marked
 `metadata.internal: "true"` and live outside `skills/`, so neither the Python
-recipe nor `bunx skills add ... --skill '*'` (with or without `--full-depth`)
-installs them. Install or remove them explicitly by policy path and `--skill`,
-always passing `-p` or `-g` so a `scope: global` CLI setting does not override
-the target. Inside a clone of this repository, pass `--no-lockfile` so
-`skills-lock.json` is not modified and the integrity check stays green.
+recipe nor `bunx skills@1.12.2 add ... --skill '*'` (with or without
+`--full-depth`) installs them by default; explicit internal-skill inclusion
+(for example `INSTALL_INTERNAL_SKILLS=1`) overrides `metadata.internal`.
+Install them explicitly by policy path and `--skill`, and remove them by
+installed skill name (`skills remove <name> -p` or `-g`, not by policy path or
+`--skill`), always passing `-p` or `-g` so a `scope: global` CLI setting does
+not override the target. Inside a clone of this repository, pass `--no-lockfile`
+to `add` so `skills-lock.json` is not modified and the integrity check stays
+green.
 
 Upstream skill revisions are in `package.json`; refresh `skills-lock.json` with
 `mise exec -- ./node_modules/.bin/skills sync --no-frozen-lockfile --no-gitignore -y`

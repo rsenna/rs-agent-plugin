@@ -1,7 +1,7 @@
-# Graph Report - rs-agent-plugin  (2026-12-29)
+# Graph Report - rs-agent-plugin  (2026-12-30)
 
 ## Corpus Check
-- 60 files · ~54,221 words
+- 60 files · ~54,299 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7385fb7c`
+- Built from commit: `c5bc089a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -211,7 +211,7 @@ Cohesion: 0.25
 Nodes (7): Automation and integration, Before writing Racket, Check APIs from a terminal, Idioms, Racket development, References, Validate before reporting success
 
 ## Knowledge Gaps
-- **4 isolated node(s):** `rs-agent-plugin-tools`, `SAFE`, `NEEDS_DECISION`, `DIRTY`
+- **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 309 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -220,7 +220,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `repo-standard` connect `Starter content for `scaffold`` to `graphify as a standard dev-process artifact: `.gitignore` requirement design`?**
   _High betweenness centrality (0.017) - this node is a cross-community bridge._
-- **What connects `rs-agent-plugin-tools`, `SAFE`, `NEEDS_DECISION` to the rest of the system?**
+- **What connects `DIRTY`, `NEEDS_DECISION`, `SAFE` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

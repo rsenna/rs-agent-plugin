@@ -25,29 +25,32 @@ Racket support is split into two independent capabilities:
   opt-in preference to choose Racket for new scripts and tools. Excluded from
   bulk installs.
 
-Every `skills` command below passes `-p` (this project) or `-g` (global)
-explicitly so a CLI `scope: global` setting does not change the target. Check
-`bunx skills list -p` (or `-g`) before installing because `add` replaces an
-existing skill of the same name and `remove` deletes by name. Inside a clone of
-this repository, add `--no-lockfile` so `skills-lock.json` is not modified.
-(`npx skills` works wherever `bunx skills` is shown.)
+Every `skills` command below uses the pinned `skills@1.12.2` CLI (or
+`./node_modules/.bin/skills` after `npm ci`) and passes `-p` (this project)
+or `-g` (global) explicitly so a CLI `scope: global` setting does not change
+the target. Check `bunx skills@1.12.2 list -p` (or `-g`) before installing
+because `add` replaces an existing skill of the same name and `remove` deletes
+by name. The `add` commands include `--no-lockfile` so running them inside a
+clone of this repository does not modify `skills-lock.json` (omit `--no-lockfile`
+if you want to record the install in your own project's `skills-lock.json`).
+(`npx skills@1.12.2` works wherever `bunx skills@1.12.2` is shown.)
 
 **Expertise only (`racket-development`):**
 
 ```bash
 # this project
-bunx skills add rsenna/rs-agent-plugin --skill racket-development -p
+bunx skills@1.12.2 add rsenna/rs-agent-plugin --skill racket-development -p --no-lockfile
 # every project
-bunx skills add rsenna/rs-agent-plugin --skill racket-development -g
+bunx skills@1.12.2 add rsenna/rs-agent-plugin --skill racket-development -g --no-lockfile
 ```
 
 **Preference only (`racket-preferred`):**
 
 ```bash
 # this project
-bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -p
+bunx skills@1.12.2 add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -p --no-lockfile
 # every project
-bunx skills add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -g
+bunx skills@1.12.2 add rsenna/rs-agent-plugin/policies/racket-preferred --skill racket-preferred -g --no-lockfile
 ```
 
 **Both together:** run both commands above for the desired scope (`-p` or `-g`),
@@ -57,19 +60,20 @@ add `racket-preferred` separately.
 **Removal** (removing `racket-preferred` leaves `racket-development` in place):
 
 ```bash
-bunx skills remove racket-preferred -p   # or -g for global
-bunx skills remove racket-development -p # or -g for global
+bunx skills@1.12.2 remove racket-preferred -p   # or -g for global
+bunx skills@1.12.2 remove racket-development -p # or -g for global
 ```
 
 **Discovery limitations:**
 
 - `racket-preferred` lives under `policies/racket-preferred/` with
-  `metadata.internal: "true"`, so bulk installs (`--skill '*'`, `--full-depth`,
-  or the clone recipe in [AGENTS.md](AGENTS.md#installation)) never activate it.
-- Codex shows skill names without descriptions, so `racket-preferred` needs a
-  one-line conditional note in `AGENTS.md` (see
-  [the policy README](policies/racket-preferred/README.md)); remove that line
-  when uninstalling the preference.
+  `metadata.internal: "true"`, so default bulk installs (`--skill '*'`,
+  `--full-depth`, or the clone recipe in [AGENTS.md](AGENTS.md#installation))
+  leave it inactive. Explicit internal-skill inclusion (such as
+  `INSTALL_INTERNAL_SKILLS=1`) overrides `metadata.internal`.
+- Some harnesses show skill names without descriptions and need an extra
+  instruction line (see [the policy README](policies/racket-preferred/README.md));
+  remove that line when uninstalling the preference.
 - `racket-preferred` is a soft preference and harnesses do not follow it every
   time.
 
