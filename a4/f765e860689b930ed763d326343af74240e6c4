@@ -1,0 +1,22 @@
+AGENTS.md
+  h_0f0df16e3c7bfc 177-185
+README.md
+  h_0f0df16e3c7bfc 28-36,42,44,51,53,63-64,70-76
+decisions/2026-12-28-racket-development-skills.md
+  h_0f0df16e3c7bfc 107-108
+graphify-out/GRAPH_REPORT.md
+  h_0f0df16e3c7bfc 1,4,14,214,223
+graphify-out/graph.json
+  h_0f0df16e3c7bfc 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a4f765e860689b930ed763d326343af74240e6c4",
+  "prompts": {},
+  "humans": {
+    "h_0f0df16e3c7bfc": {
+      "author": "owkwo-bot <agents@owkwo.org>"
+    }
+  }
+}
