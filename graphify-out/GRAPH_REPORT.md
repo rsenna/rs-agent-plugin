@@ -1,17 +1,17 @@
-# Graph Report - rs-agent-plugin  (2026-12-28)
+# Graph Report - rs-agent-plugin  (2026-12-30)
 
 ## Corpus Check
-- 60 files · ~53,854 words
+- 60 files · ~54,335 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 6, .fish 3, .dir 2)
 
 ## Summary
-- 496 nodes · 589 edges · 53 communities (33 shown, 20 thin omitted)
+- 497 nodes · 592 edges · 52 communities (32 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `03cbeddd`
+- Built from commit: `a4f765e8`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -28,7 +28,6 @@
 - Starter content for `scaffold`
 - issue.sh
 - OPNsense API — lessons learned
-- Decision
 - Pull Request Process
 - PatchMon API - lessons learned
 - check-uncommitted-work.sh
@@ -81,23 +80,23 @@
 ## Import Cycles
 - None detected.
 
-## Communities (53 total, 20 thin omitted)
+## Communities (52 total, 20 thin omitted)
 
 ### Community 0 - "Obsidian CLI"
 Cohesion: 0.06
 Nodes (32): Advanced Features, Basic File Management, Bookmarks, Command Palette, Command Structure, Core Patterns, Daily Notes, Daily Notes and Tasks (+24 more)
 
 ### Community 1 - "Agent Operations Guide"
-Cohesion: 0.06
-Nodes (31): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+23 more)
+Cohesion: 0.07
+Nodes (25): Agent Operations Guide, Branch, Code Review Workflow, Documentation Expectations, Identity & Secrets, Installation, One-time setup: graphify merge driver, Quality Gate (+17 more)
 
 ### Community 2 - "Obsidian Bases Skill"
 Cohesion: 0.07
 Nodes (30): Cards View, Common Formula Errors, Complete Examples, Daily Notes Index, Date Arithmetic, Default Summary Formulas, Duration Type, Embedding Bases (+22 more)
 
 ### Community 3 - "graphify as a standard dev-process artifact: `.gitignore` requirement design"
-Cohesion: 0.18
-Nodes (11): Audit behavior, Change to `repo-standard`, Context, Denylist vs allowlist, graphify as a standard dev-process artifact: `.gitignore` requirement design, Out of scope, Required-paths table, Rollout in this repo (+3 more)
+Cohesion: 0.06
+Nodes (30): 1. `repo.toml` gets a `stage` field, 2. Each stage maps to a doc/folder tier, 3. Enforcement: on-demand `repo-standard` skill, Cross-repo documentation/folder standard, Decision, Guardrails for agent-agnostic scaffolding (binding canonical rule), Non-goals, Open follow-ups (not blocking this spec) (+22 more)
 
 ### Community 4 - "project.yml"
 Cohesion: 0.08
@@ -130,10 +129,6 @@ Nodes (17): assert_issue_number(), cmd_close(), cmd_comment(), cmd_create(), cmd
 ### Community 11 - "OPNsense API — lessons learned"
 Cohesion: 0.14
 Nodes (13): Config backups are cheap insurance, Contents, Endpoint shape and discovery, Finding the API in the first place, OPNsense API — lessons learned, Reading and writing multi-select fields, Save vs. apply, Settings with no API at all (+5 more)
-
-### Community 12 - "Decision"
-Cohesion: 0.22
-Nodes (9): Context, Decision, graphify-out merge conflicts: a regenerate-not-merge driver, Known limitation: driver registration is local, not shippable, Out of scope, Rollout in this repo, Safety: never produce a worse outcome than before, Why a driver, not `-X ours`/`-X theirs` (+1 more)
 
 ### Community 13 - "Pull Request Process"
 Cohesion: 0.18
@@ -200,8 +195,8 @@ Cohesion: 0.33
 Nodes (6): devDependencies, skills@1.12.2, name, private, skills, skills
 
 ### Community 45 - "Racket development expertise and opt-in preference"
-Cohesion: 0.09
-Nodes (20): Alternatives considered, Changes tried, Consequences, Decision, Design-time evidence (#48, #49), Development skill trial, Implications for future policies, Installers (+12 more)
+Cohesion: 0.12
+Nodes (17): Alternatives considered, Changes tried, Consequences, Decision, Design-time evidence (#48, #49), Development skill trial, Implications for future policies, Installers (+9 more)
 
 ### Community 48 - "restore-shared-checkout.sh"
 Cohesion: 0.80
@@ -217,23 +212,23 @@ Nodes (7): Automation and integration, Before writing Racket, Check APIs from a 
 
 ## Knowledge Gaps
 - **4 isolated node(s):** `DIRTY`, `NEEDS_DECISION`, `SAFE`, `rs-agent-plugin-tools`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 308 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 309 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `repo-standard` connect `Starter content for `scaffold`` to `Agent Operations Guide`?**
-  _High betweenness centrality (0.013) - this node is a cross-community bridge._
+- **Why does `repo-standard` connect `Starter content for `scaffold`` to `graphify as a standard dev-process artifact: `.gitignore` requirement design`?**
+  _High betweenness centrality (0.017) - this node is a cross-community bridge._
 - **What connects `DIRTY`, `NEEDS_DECISION`, `SAFE` to the rest of the system?**
   _4 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Obsidian CLI` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
-- **Why does `Obsidian Bases Skill` connect `Obsidian Bases Skill` to `Functions Reference`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `Racket development expertise and opt-in preference` connect `Racket development expertise and opt-in preference` to `Agent Operations Guide`?**
+  _High betweenness centrality (0.014) - this node is a cross-community bridge._
 - **Should `Agent Operations Guide` be split into smaller, more focused modules?**
-  _Cohesion score 0.057057057057057055 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
 - **Should `Obsidian Bases Skill` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
-- **Should `project.yml` be split into smaller, more focused modules?**
-  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
+- **Should `graphify as a standard dev-process artifact: `.gitignore` requirement design` be split into smaller, more focused modules?**
+  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

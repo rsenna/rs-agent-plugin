@@ -163,13 +163,26 @@ the restriction described below.
 
 Alternatively, `bunx skills add rsenna/rs-agent-plugin --skill '*' -a claude-code -a opencode -g`
 installs repository skills through the skills CLI. **It replaces installed skills
-with matching names**; check `bunx skills list -g` first. Do not use `--all`
-unless every supported agent is intended. This route does not install the
-upstream dependencies: sync them and run the Python recipe above separately.
+with matching names**; check `bunx skills list -g` (or `-p` for project scope)
+first. Do not use `--all` unless every supported agent is intended. This route
+does not install the upstream dependencies: sync them and run the Python recipe
+above separately.
 The CLI uses frontmatter names, while the Python recipe uses directory names:
 `clawhub.obsidian-cli` and `clawhub.obsidian-bases` become
 `obsidian-official-cli` and `obsidian-bases` with the CLI, so using both
 installers can create two copies of each.
+
+Opt-in policy skills under `policies/` (such as `racket-preferred`) are marked
+`metadata.internal: "true"` and live outside `skills/`, so neither the Python
+recipe nor `bunx skills@1.12.2 add ... --skill '*'` (with or without
+`--full-depth`) installs them by default; explicit internal-skill inclusion
+(for example `INSTALL_INTERNAL_SKILLS=1`) overrides `metadata.internal`.
+Install them explicitly by policy path and `--skill`, and remove them by
+installed skill name (`skills remove <name> -p` or `-g`, not by policy path or
+`--skill`), always passing `-p` or `-g` so a `scope: global` CLI setting does
+not override the target. Inside a clone of this repository, pass `--no-lockfile`
+to `add` so `skills-lock.json` is not modified and the integrity check stays
+green.
 
 Upstream skill revisions are in `package.json`; refresh `skills-lock.json` with
 `mise exec -- ./node_modules/.bin/skills sync --no-frozen-lockfile --no-gitignore -y`
